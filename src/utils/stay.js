@@ -10,7 +10,7 @@ export function nightsBetween(checkIn, checkOut) {
   return Number.isFinite(nights) && nights > 0 ? nights : 0
 }
 
-const SEARCH_KEYS = ['checkIn', 'checkOut', 'guests', 'minPrice', 'maxPrice', 'sort', 'page', 'hotelId', 'roomTypeId']
+const SEARCH_KEYS = ['destination', 'checkIn', 'checkOut', 'guests', 'rooms', 'minPrice', 'maxPrice', 'sort', 'page']
 
 /** Search criteria from URLSearchParams; unknown keys are ignored. */
 export function readSearch(params) {
@@ -35,5 +35,5 @@ export function searchQuery(criteria) {
 
 /** Only the stay part (dates and guests), to carry from a list to a detail page. */
 export function stayQuery(criteria) {
-  return searchQuery({ checkIn: criteria.checkIn, checkOut: criteria.checkOut, guests: criteria.guests })
+  return searchQuery({ checkIn: criteria.checkIn, checkOut: criteria.checkOut, guests: criteria.guests, rooms: criteria.rooms })
 }
