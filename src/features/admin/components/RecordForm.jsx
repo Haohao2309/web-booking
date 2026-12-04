@@ -1,0 +1,52 @@
+import { useState } from 'react'
+import { errorCode, errorMessage } from '../../../api/axiosClient'
+import { formIssue } from '../../../utils/admin'
+
+function Field({ field, value, onChange }) {
+  const common = { name: field.name, value, maxLength: field.maxLength, placeholder: field.placeholder, onChange: (e) => onChange(e.target.value) }
+  if (field.type === 'checkbox')
+    return <label className="checkbox"><input type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} /> {field.label}</label>
+  if (field.type === 'select')
+    return <label>{field.label}{field.required ? ' *' : ''}
+      <select name={field.name} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">— Chọn —</option>
+        {field.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+    </label>
+  if (field.type === 'textarea') return <label>{field.label}<textarea rows="3" {...common} /></label>
+  return <label>{field.label}{field.required ? ' *' : ''}
+    <input type={field.type === 'number' ? 'number' : field.type || 'text'} min={field.min} max={field.max} step={field.step} {...common} />
+  </label>
+}
+
+/**
+ * Create/edit form driven by field descriptions. `onSave(values)` sends the request; a version
+ * conflict (someone else saved first) is reported so the admin reloads before editing again.
+ */
+export default function RecordForm({ title, fields, initial, onSave, onCancel, children, saveLabel = 'Lưu' }) {
+  const [values, setValues] = useState(initial)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const issue = formIssue(fields, values)
+  async function submit(event) {
+    event.preventDefault()
+    if (busy || issue) { setError(issue); return }
+    setBusy(true); setError('')
+    try {
+      await onSave(values)
+    } catch (e) {
+      setError(errorCode(e) === 'VERSION_CONFLICT' ? 'Dữ liệu vừa được người khác sửa. Bấm "Bỏ" rồi mở lại để xem bản mới.' : errorMessage(e))
+      setBusy(false)
+    }
+  }
+  return <form className="panel admin-form" onSubmit={submit} noValidate>
+    <h2>{title}</h2>
+    {children}
+    {fields.map((f) => <Field key={f.name} field={f} value={values[f.name]} onChange={(v) => setValues((s) => ({ ...s, [f.name]: v }))} />)}
+    {error && <p className="notice error" role="alert">{error}</p>}
+    <div className="toolbar">
+      <button type="submit" disabled={busy}>{busy ? 'Đang lưu…' : saveLabel}</button>
+      {onCancel && <button type="button" className="secondary" disabled={busy} onClick={onCancel}>Bỏ</button>}
+    </div>
+  </form>
+}

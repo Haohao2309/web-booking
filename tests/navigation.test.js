@@ -24,9 +24,8 @@ test('each role sees only the screens its routes allow', () => {
 
 test('planned entries keep the same guard as their menu visibility', () => {
   const byPath = Object.fromEntries(plannedRoutes().map((item) => [item.to, item.access]))
-  assert.deepEqual(byPath['/admin/hotels'], ['ADMIN'])
   assert.deepEqual(byPath['/notifications'], ['CUSTOMER'])
-  for (const finished of ['/admin/rooms', '/hotels', '/destinations', '/services', '/account', '/account/password'])
+  for (const finished of ['/admin/rooms', '/admin/hotels', '/admin/room-types', '/admin/accounts', '/admin/partners', '/hotels', '/destinations', '/services', '/account', '/account/password'])
     assert.equal(byPath[finished], undefined, `${finished} is a finished screen, not a planned route`)
 })
 
