@@ -18,6 +18,12 @@ test('search criteria round-trip through the URL and drop empty or unknown keys'
   assert.equal(searchQuery({}), '')
 })
 
+test('the destination is part of the search but not of the stay', () => {
+  const criteria = readSearch(new URLSearchParams('destination=%C4%90%C3%A0+N%E1%BA%B5ng&checkIn=2099-01-10&checkOut=2099-01-12'))
+  assert.equal(criteria.destination, 'Đà Nẵng')
+  assert.equal(stayQuery(criteria), '?checkIn=2099-01-10&checkOut=2099-01-12')
+})
+
 test('only the stay is carried from the list to the detail page', () => {
   assert.equal(stayQuery({ checkIn: '2099-01-10', checkOut: '2099-01-12', guests: '2', sort: 'price,desc', page: '2' }), '?checkIn=2099-01-10&checkOut=2099-01-12&guests=2')
 })

@@ -4,25 +4,12 @@ import { catalogApi } from '../../../api/catalogApi'
 import { useResource } from '../../../hooks/useResource'
 import ResourceState from '../../../components/ResourceState'
 import Pager from '../../../components/Pager'
-import { formatMoney } from '../../../utils/formatDate'
 
 const PAGE_SIZE = 12
 
-// One page for both public lists; they share paging and the optional ?hotelId= filter.
+// Public paged lists with the optional ?hotelId= filter. Services have their own page
+// (ServicesPage, Figma WBO 16); nearby places are reached from it.
 const KINDS = {
-  services: {
-    title: 'Dịch vụ',
-    lead: 'Dịch vụ đi kèm của khách sạn. Có thể thêm vào đơn khi đặt phòng.',
-    empty: 'Chưa có dịch vụ nào đang mở bán.',
-    load: catalogApi.services,
-    sort: 'name,asc',
-    render: (s) => <article className="panel catalog-card" key={s.id}>
-      {s.imageUrl ? <img src={s.imageUrl} alt={s.name} /> : <div className="photo-placeholder" aria-hidden="true">Dịch vụ</div>}
-      <h3>{s.name}</h3>
-      {s.description && <p>{s.description}</p>}
-      <strong>{formatMoney(s.unitPrice)} / {s.unit}</strong>
-    </article>,
-  },
   suggestions: {
     title: 'Điểm đến gần',
     lead: 'Địa điểm ăn uống, tham quan quanh khách sạn.',
