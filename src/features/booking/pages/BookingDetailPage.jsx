@@ -5,6 +5,9 @@ import { errorMessage } from '../../../api/axiosClient'
 import { useResource } from '../../../hooks/useResource'
 import ResourceState from '../../../components/ResourceState'
 import { STATUS_LABELS, policyText } from '../../../constants'
+import PaymentSummary from '../components/PaymentSummary'
+import { useNow } from '../../../hooks/useNow'
+import { countdown, secondsLeft } from '../../../utils/payment'
 import { formatDate, formatDateTime, formatMoney, formatTime } from '../../../utils/formatDate'
 
 // Cancel needs a second step so one stray click never cancels a booking.
@@ -25,12 +28,21 @@ function CancelBox({ busy, onCancel, reasonRequired }) {
 function Timeline({ detail }) {
   const steps = [
     ['Tạo đơn', detail.booking.createdAt],
-    ['Khách sạn xác nhận', detail.confirmedAt],
+    ['Đơn được xác nhận', detail.confirmedAt],
     ['Nhận phòng', detail.checkedInAt],
     ['Trả phòng', detail.checkedOutAt],
     ['Đã hủy', detail.cancelledAt],
   ].filter(([, at]) => at)
   return <ol className="timeline">{steps.map(([label, at]) => <li key={label}><strong>{label}</strong> <span className="hint">{formatDateTime(at)}</span></li>)}</ol>
+}
+
+function PayNow({ detail }) {
+  const now = useNow()
+  const left = secondsLeft(detail.payment.holdExpiresAt, now)
+  return <div className="pay-now">
+    {left !== null && <p className="hint">{left > 0 ? `Phòng được giữ thêm ${countdown(left)} để thanh toán.` : 'Đã hết thời gian giữ phòng.'}</p>}
+    {left !== 0 && <Link className="button" to={`/bookings/${detail.booking.id}/pay`}>Thanh toán ngay</Link>}
+  </div>
 }
 
 /**
@@ -57,12 +69,14 @@ export function BookingDetailView({ detail, busy, onCancel, reasonRequired = fal
         {detail.services.map((s) => <p className="price-line" key={s.serviceId}><span>{s.name} × {Number(s.quantity)} {s.unit}</span><strong>{formatMoney(s.subtotal)}</strong></p>)}
         <p className="price-line total-line"><span>Tổng tiền</span><strong>{formatMoney(b.totalPrice)}</strong></p>
       </section>
+      <PaymentSummary detail={detail} />
     </div>
     <aside className="panel stay-card">
       <h2>Trạng thái</h2>
       <Timeline detail={detail} />
       <p className="hint">{policyText(detail.cancellationPolicy)}</p>
       {detail.freeCancelUntil && ['PENDING', 'CONFIRMED'].includes(b.status) && <p className="hint">Hủy miễn phí tới {formatDateTime(detail.freeCancelUntil, detail.timezone)} (giờ khách sạn).</p>}
+      {detail.actions.includes('PAY') && <PayNow detail={detail} />}
       {children}
       {detail.actions.includes('CANCEL') && <CancelBox busy={busy} onCancel={onCancel} reasonRequired={reasonRequired} />}
     </aside>
@@ -75,7 +89,7 @@ export default function BookingDetailPage() {
   const loader = useCallback((signal) => bookingApi.get(id, signal), [id])
   const resource = useResource(loader)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState(location.state?.created ? 'Đã gửi yêu cầu đặt phòng. Khách sạn sẽ xác nhận đơn của bạn.' : '')
+  const [message, setMessage] = useState(location.state?.paid ? 'Đã nhận thanh toán. Đơn của bạn đã được xác nhận.' : location.state?.created ? 'Đã giữ phòng. Vui lòng thanh toán để hoàn tất đặt phòng.' : '')
   const [failed, setFailed] = useState(false)
   const [detail, setDetail] = useState(null)
   const shown = detail?.booking.id === Number(id) ? detail : resource.data
@@ -83,8 +97,11 @@ export default function BookingDetailPage() {
   async function cancel(reason) {
     setBusy(true); setMessage(''); setFailed(false)
     try {
-      setDetail(await bookingApi.cancel(id, reason))
-      setMessage('Đã hủy đơn. Phòng đã được trả lại cho khách sạn.')
+      const done = await bookingApi.cancel(id, reason)
+      setDetail(done)
+      setMessage(done.payment?.refunds?.some((r) => r.status === 'PENDING')
+        ? 'Đã hủy đơn. Phòng đã được trả lại; khoản hoàn tiền đang được xử lý.'
+        : 'Đã hủy đơn. Phòng đã được trả lại cho khách sạn.')
     } catch (e) {
       setMessage(errorMessage(e)); setFailed(true); resource.reload(); setDetail(null)
     } finally { setBusy(false) }
