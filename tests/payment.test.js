@@ -1,0 +1,35 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { countdown, openPayment, paymentChoices, paymentPhase, secondsLeft } from '../src/utils/payment.js'
+
+test('countdown to the hold deadline', () => {
+  const now = Date.parse('2026-12-05T03:00:00Z')
+  assert.equal(secondsLeft('2026-12-05T03:14:52Z', now), 892)
+  assert.equal(countdown(892), '14:52')
+  assert.equal(secondsLeft('2026-12-05T02:59:00Z', now), 0)
+  assert.equal(countdown(0), '00:00')
+  assert.equal(secondsLeft(null, now), null)
+  assert.equal(countdown(null), '')
+})
+
+test('full and deposit choices use the server amounts', () => {
+  const detail = { booking: { totalPrice: 4800000 }, payment: { depositAmount: 1440000 } }
+  assert.deepEqual(paymentChoices(detail).map((c) => [c.option, c.amount, c.rest]), [['FULL', 4800000, undefined], ['DEPOSIT', 1440000, 3360000]])
+})
+
+test('open payment is the newest pending request', () => {
+  const detail = { payment: { payments: [{ id: 1, status: 'EXPIRED' }, { id: 2, status: 'PENDING' }, { id: 3, status: 'PENDING' }] } }
+  assert.equal(openPayment(detail).id, 3)
+  assert.equal(openPayment({ payment: { payments: [] } }), null)
+})
+
+test('payment phase for the QR page', () => {
+  const now = Date.parse('2026-12-05T03:00:00Z')
+  const later = '2026-12-05T03:10:00Z'
+  assert.equal(paymentPhase({ status: 'PENDING', expiresAt: later }, now), 'waiting')
+  assert.equal(paymentPhase({ status: 'PENDING', expiresAt: '2026-12-05T02:00:00Z' }, now), 'expired')
+  assert.equal(paymentPhase({ status: 'PENDING', reviewReason: 'AMOUNT_MISMATCH', expiresAt: later }, now), 'mismatch')
+  assert.equal(paymentPhase({ status: 'PAID' }, now), 'paid')
+  assert.equal(paymentPhase({ status: 'PAID', reviewReason: 'LATE_PAYMENT' }, now), 'review')
+  assert.equal(paymentPhase({ status: 'EXPIRED' }, now), 'expired')
+})
