@@ -31,7 +31,7 @@ function useRoomType(id, checkIn, checkOut) {
 }
 
 // Figma WBO "Điền booking": stay summary, guest contact, extra services, note, estimate, send.
-// The booking is created PENDING; the hotel confirms it. Payment comes in a later release.
+// The booking is created PENDING and holds the rooms for a short time; next step is payment.
 export default function BookingFormPage() {
   const { roomTypeId } = useParams()
   const [params] = useSearchParams()
@@ -73,7 +73,8 @@ export default function BookingFormPage() {
     setBusy(true); setError('')
     try {
       const booking = await bookingApi.create(payload, lastKey.current.key)
-      navigate(`/bookings/${booking.booking.id}`, { replace: true, state: { created: true } })
+      const id = booking.booking.id
+      navigate(booking.actions.includes('PAY') ? `/bookings/${id}/pay` : `/bookings/${id}`, { replace: true, state: { created: true } })
     } catch (e) {
       setError(errorCode(e) === 'ROOM_NOT_AVAILABLE' ? `${errorMessage(e)}. Hãy chọn ngày hoặc loại phòng khác.` : errorMessage(e))
       setBusy(false)
@@ -124,8 +125,8 @@ export default function BookingFormPage() {
         {hotel && <p className="hint">{policyText(hotel.cancellationPolicy)}</p>}
         {formIssue && !stayIssue && <p className="error" role="alert">{formIssue}</p>}
         {error && <p className="error" role="alert">{error}</p>}
-        <button type="submit" disabled={busy || Boolean(formIssue) || soldOut || badQuantity}>{busy ? 'Đang gửi…' : 'Gửi yêu cầu đặt phòng'}</button>
-        <p className="hint">Chưa thu tiền. Khách sạn xác nhận đơn; giá cuối cùng do hệ thống tính khi tạo đơn.</p>
+        <button type="submit" disabled={busy || Boolean(formIssue) || soldOut || badQuantity}>{busy ? 'Đang giữ phòng…' : 'Giữ phòng và thanh toán →'}</button>
+        <p className="hint">Phòng được giữ trong thời gian thanh toán. Giá cuối cùng do hệ thống tính khi tạo đơn.</p>
       </aside>
     </form>}
   </section>
