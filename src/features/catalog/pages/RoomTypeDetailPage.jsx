@@ -53,9 +53,11 @@ function StayCard({ type, criteria }) {
       {notEnough ? `Chỉ còn ${available} phòng cho cả kỳ, không đủ ${rooms} phòng.` : `Còn bán ${available} phòng cho cả kỳ.`}
     </p>}
     {datesReady && <p className="price-line"><span>{nights} đêm × {rooms} phòng</span><strong>{formatMoney(type.price * nights * rooms)}</strong></p>}
-    <button type="button" disabled title="Chức năng đặt phòng đang phát triển">Chọn phòng → Điền booking (sắp có)</button>
+    {datesReady && !overCapacity && !notEnough && available !== undefined
+      ? <Link className="button" to={`/book/${type.id}${stayQuery(stay)}`}>Chọn phòng → Điền thông tin</Link>
+      : <button type="button" disabled>{datesReady ? 'Chọn phòng → Điền thông tin' : 'Chọn ngày để đặt phòng'}</button>}
     {datesReady && <Link className="link-small" to={`/hotels/${type.hotelId}${stayQuery(stay)}`}>So sánh các loại phòng của {type.hotelName} →</Link>}
-    <p className="hint">Chưa thu tiền. Server kiểm tra lại phòng trống và giá khi đặt.</p>
+    <p className="hint">Chưa thu tiền. Hệ thống kiểm tra lại phòng trống và giá khi tạo đơn.</p>
   </aside>
 }
 
