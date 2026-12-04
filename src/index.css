@@ -342,3 +342,11 @@ button.link-button:hover:not(:disabled) { background: none; color: #1e40af; }
 .pay-expired, .pay-failed, .refund-failed { background: #fee2e2; color: #991b1b; }
 .pay-now { display: grid; gap: 4px; margin: 12px 0; }
 .pay-now .button { width: 100%; border-radius: 22px; }
+/* Reconciliation desk */
+.tabs { display: flex; gap: 8px; margin: 8px 0 4px; }
+.row-action { display: grid; gap: 6px; min-width: 220px; }
+.row-action label { margin: 0; }
+.row-action .toolbar { margin: 0; }
+.desk-filters label.check { display: flex; align-items: center; gap: 8px; }
+.desk-filters label.check input { width: 16px; min-height: 16px; accent-color: #1d4ed8; }
+.hint.warn { color: #9a3412; }
