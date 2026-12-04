@@ -14,7 +14,8 @@ export const MAIN_MENU = [
   { to: '/services', label: 'Dịch vụ & tiện ích', ready: true },
   { to: '/bookings', label: 'Đơn của tôi', roles: ['CUSTOMER'], ready: true },
   { to: '/notifications', label: 'Thông báo', roles: ['CUSTOMER'], ready: false, description: 'Thông báo xác nhận đơn, nhắc thanh toán, hủy và hoàn tiền; tải hóa đơn của đơn đã thanh toán.' },
-  { to: '/reception', label: 'Lễ tân', roles: STAFF_ROLES, ready: true },
+  { to: '/reception', label: 'Lễ tân', roles: STAFF_ROLES, ready: true, end: true },
+  { to: '/reception/payments', label: 'Đối soát', roles: STAFF_ROLES, ready: true },
 ]
 
 export const ADMIN_MENU = [
@@ -23,7 +24,6 @@ export const ADMIN_MENU = [
   { to: '/admin/room-types', label: 'Loại phòng & giá', roles: ['ADMIN'], ready: false, description: 'Quản lý loại phòng, sức chứa và giá cơ bản dùng để tính tiền đơn đặt phòng.' },
   { to: '/admin/accounts', label: 'Tài khoản & phân quyền', roles: ['ADMIN'], ready: false, description: 'Tìm tài khoản, khóa/mở khóa và gán vai trò.' },
   { to: '/admin/partners', label: 'Đối tác', roles: ['ADMIN'], ready: false, description: 'Quản lý đối tác và liên kết đối tác với phòng.' },
-  { to: '/admin/payment-reviews', label: 'Đối soát thanh toán', roles: ['ADMIN'], ready: false, description: 'Xem khoản tiền đến muộn hoặc trùng và quyết định hoàn tiền.' },
 ]
 
 export const ACCOUNT_MENU = [
