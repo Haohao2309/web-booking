@@ -300,3 +300,13 @@ button.secondary.danger:hover:not(:disabled) { background: #fef2f2; color: #991b
 .notice.error { background: #fee2e2; }
 @media (max-width: 1000px) { .booking-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .booking-grid { grid-template-columns: minmax(0, 1fr); } .service-picker li { flex-direction: column; align-items: stretch; } .service-picker label { width: auto; } }
+/* Reception desk */
+.desk-filters { align-items: end; }
+.desk-filters label { min-width: 180px; flex: 1 1 180px; }
+.table-wrap { overflow-x: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; }
+.desk-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 860px; }
+.desk-table th, .desk-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+.desk-table th { background: #f8fafc; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: #64748b; }
+.desk-table tr:last-child td { border-bottom: 0; }
+.desk-table .num { text-align: right; white-space: nowrap; }
+.desk-actions { display: grid; gap: 8px; margin: 12px 0; }
