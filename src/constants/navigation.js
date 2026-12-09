@@ -6,12 +6,14 @@ import { STAFF_ROLES } from './index.js'
 //   roles: undefined → everyone, 'SIGNED_IN' → any logged-in account, array → those roles only.
 const SIGNED_IN = 'SIGNED_IN'
 
+// Customer menu follows the Figma WBO header for many hotels: Khách sạn · Điểm đến · Dịch vụ &
+// tiện ích · Đơn của tôi · Thông báo. The brand links home; nearby places open from a hotel page.
 export const MAIN_MENU = [
-  { to: '/', label: 'Trang chủ', end: true, ready: true },
-  { to: '/rooms', label: 'Tìm phòng', ready: true },
-  { to: '/services', label: 'Dịch vụ', ready: true },
-  { to: '/suggestions', label: 'Điểm đến gần', ready: true },
-  { to: '/bookings', label: 'Đặt phòng của tôi', roles: ['CUSTOMER'], ready: true },
+  { to: '/hotels', label: 'Khách sạn', ready: true },
+  { to: '/destinations', label: 'Điểm đến', ready: true },
+  { to: '/services', label: 'Dịch vụ & tiện ích', ready: true },
+  { to: '/bookings', label: 'Đơn của tôi', roles: ['CUSTOMER'], ready: true },
+  { to: '/notifications', label: 'Thông báo', roles: ['CUSTOMER'], ready: false, description: 'Thông báo xác nhận đơn, nhắc thanh toán, hủy và hoàn tiền; tải hóa đơn của đơn đã thanh toán.' },
   { to: '/reception', label: 'Lễ tân', roles: STAFF_ROLES, ready: true },
 ]
 
@@ -25,7 +27,8 @@ export const ADMIN_MENU = [
 ]
 
 export const ACCOUNT_MENU = [
-  { to: '/account', label: 'Tài khoản của tôi', roles: SIGNED_IN, ready: true },
+  { to: '/account', label: 'Thông tin cá nhân', roles: SIGNED_IN, ready: true, end: true },
+  { to: '/account/password', label: 'Đổi mật khẩu', roles: SIGNED_IN, ready: true },
 ]
 
 export function canSee(item, role) {

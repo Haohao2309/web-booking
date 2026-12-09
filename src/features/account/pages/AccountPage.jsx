@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useCallback, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { accountApi } from '../../../api/accountApi'
 import { errorMessage } from '../../../api/axiosClient'
 import { useAuth } from '../../../hooks/useAuth'
 import { useResource } from '../../../hooks/useResource'
 import ResourceState from '../../../components/ResourceState'
 import { ROLE_LABELS } from '../../../constants'
-import { validateNewPassword } from '../../../utils/validators'
 
 const PHONE = /^\+?[0-9]{8,15}$/
 
@@ -16,6 +15,9 @@ function ProfileForm({ profile, onSaved }) {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  function reset() {
+    setFullName(profile.fullName || ''); setPhone(profile.phone || ''); setError(''); setMessage('')
+  }
   async function submit(event) {
     event.preventDefault()
     setError(''); setMessage('')
@@ -29,63 +31,50 @@ function ProfileForm({ profile, onSaved }) {
     catch (e) { setError(errorMessage(e)) } finally { setBusy(false) }
   }
   return <form className="panel account-card" onSubmit={submit}>
-    <h2>Thông tin cá nhân</h2>
+    <h2>Hồ sơ của bạn</h2>
     <label>Họ và tên *<input value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength="150" required autoComplete="name" /></label>
     <label>Email<input value={profile.email} disabled /></label>
-    <p className="hint">Email dùng để đăng nhập, chưa đổi được tại đây.</p>
+    <p className="hint">Email dùng để đăng nhập và nhận thông báo đặt phòng; chưa đổi được tại đây.</p>
     <label>Số điện thoại<input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="0901234567" autoComplete="tel" /></label>
     <p className="hint">Để trống để xóa số điện thoại.</p>
-    <p className="account-meta"><span className="badge">{ROLE_LABELS[profile.role] || profile.role}</span><span className="badge">{profile.status === 'ACTIVE' ? 'Đang hoạt động' : 'Đã khóa'}</span></p>
     {error && <p className="error" role="alert">{error}</p>}
     {message && <p className="notice" role="status">{message}</p>}
-    <button disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu thay đổi'}</button>
+    <div className="button-row">
+      <button disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu thay đổi'}</button>
+      <button type="button" className="secondary" disabled={busy} onClick={reset}>Hủy thay đổi</button>
+    </div>
   </form>
 }
 
-function PasswordForm({ onChanged }) {
-  const [form, setForm] = useState({ oldPassword: '', newPassword: '', confirmNewPassword: '' })
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const field = (key) => ({ value: form[key], onChange: (e) => setForm({ ...form, [key]: e.target.value }) })
-  async function submit(event) {
-    event.preventDefault()
-    setError('')
-    const issue = validateNewPassword(form.newPassword, form.confirmNewPassword)
-    if (issue) { setError(issue); return }
-    setBusy(true)
-    try { await accountApi.changePassword(form); onChanged() } catch (e) { setError(errorMessage(e)); setBusy(false) }
-  }
-  return <form className="panel account-card" onSubmit={submit}>
-    <h2>Đổi mật khẩu</h2>
-    <label>Mật khẩu hiện tại *<input type="password" {...field('oldPassword')} required autoComplete="current-password" /></label>
-    <label>Mật khẩu mới *<input type="password" {...field('newPassword')} minLength="8" maxLength="72" required autoComplete="new-password" /></label>
-    <label>Nhập lại mật khẩu mới *<input type="password" {...field('confirmNewPassword')} minLength="8" maxLength="72" required autoComplete="new-password" /></label>
-    <p className="hint">Sau khi đổi, mọi phiên đăng nhập (kể cả phiên này) sẽ kết thúc và bạn cần đăng nhập lại.</p>
-    {error && <p className="error" role="alert">{error}</p>}
-    <button disabled={busy}>{busy ? 'Đang đổi…' : 'Đổi mật khẩu'}</button>
-  </form>
-}
-
+// Figma WBO 18 · UC06: account summary on the left, profile form on the right.
 export default function AccountPage() {
-  const { updateUser, endSession } = useAuth()
+  const { updateUser, logout } = useAuth()
   const navigate = useNavigate()
   const loader = useCallback((signal) => accountApi.me(signal), [])
   const resource = useResource(loader)
-  // The backend has already ended the session. Drop it locally only once this page has unmounted:
-  // clearing it earlier lets the /account guard redirect to /login first, losing the message.
-  const signedOut = useRef(false)
-  useEffect(() => () => { if (signedOut.current) endSession() }, [endSession])
-  function passwordChanged() {
-    signedOut.current = true
-    navigate('/login', { replace: true, state: { message: 'Đổi mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.' } })
+  const [saved, setSaved] = useState(null)
+  const profile = saved || resource.data
+  const [busy, setBusy] = useState(false)
+  async function signOut() {
+    setBusy(true)
+    try { await logout(); navigate('/login') } finally { setBusy(false) }
   }
+  function onSaved(user) { setSaved(user); updateUser(user) }
   return <section className="page">
-    <h1 className="page-title">Tài khoản của tôi</h1>
-    <p className="page-lead">Cập nhật thông tin liên hệ và mật khẩu đăng nhập.</p>
+    <p className="eyebrow brand-eyebrow">Tài khoản WBO</p>
+    <h1 className="page-title">Thông tin cá nhân</h1>
+    <p className="page-lead">Quản lý thông tin liên hệ dùng cho đặt phòng và nhận thông báo.</p>
     <ResourceState {...resource} />
-    {resource.data && <div className="account-grid">
-      <ProfileForm key={resource.data.id} profile={resource.data} onSaved={updateUser} />
-      <PasswordForm onChanged={passwordChanged} />
+    {profile && <div className="account-layout">
+      <aside className="panel account-summary">
+        <span className="badge">{profile.status === 'ACTIVE' ? 'Tài khoản đang hoạt động' : 'Tài khoản đã khóa'}</span>
+        <h2>{profile.fullName || profile.email}</h2>
+        <p>{profile.email}</p>
+        <p className="hint">{ROLE_LABELS[profile.role] || profile.role}</p>
+        <Link className="button secondary" to="/account/password">Đổi mật khẩu</Link>
+        <button type="button" className="secondary" onClick={signOut} disabled={busy}>Đăng xuất</button>
+      </aside>
+      <ProfileForm key={profile.id} profile={profile} onSaved={onSaved} />
     </div>}
   </section>
 }
