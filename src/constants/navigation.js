@@ -14,7 +14,7 @@ export const MAIN_MENU = [
   { to: '/services', label: 'Dịch vụ & tiện ích', ready: true },
   { to: '/bookings', label: 'Đơn của tôi', roles: ['CUSTOMER'], ready: true },
   { to: '/notifications', label: 'Thông báo', roles: ['CUSTOMER'], ready: false, description: 'Thông báo xác nhận đơn, nhắc thanh toán, hủy và hoàn tiền; tải hóa đơn của đơn đã thanh toán.' },
-  { to: '/reception', label: 'Lễ tân', roles: STAFF_ROLES, ready: true },
+  { to: '/reception', label: 'Lễ tân', roles: STAFF_ROLES, ready: false, description: 'Danh sách đơn của các khách sạn: xác nhận, nhận phòng, trả phòng và hủy đơn.' },
 ]
 
 export const ADMIN_MENU = [
