@@ -12,6 +12,7 @@ import AdminRoomsPage from '../features/rooms/pages/AdminRoomsPage'
 import BookingListPage from '../features/booking/pages/BookingListPage'
 import BookingDetailPage from '../features/booking/pages/BookingDetailPage'
 import BookingFormPage from '../features/booking/pages/BookingFormPage'
+import PaymentPage from '../features/booking/pages/PaymentPage'
 import ReceptionPage from '../features/reception/pages/ReceptionPage'
 import StaffBookingPage from '../features/reception/pages/StaffBookingPage'
 import AccountPage from '../features/account/pages/AccountPage'
@@ -58,7 +59,7 @@ export default function AppRoutes() {
       <Route path="services" element={<ServicesPage />} />
       <Route path="suggestions" element={<CatalogListPage kind="suggestions" />} />
       <Route element={<PrivateRoute />}><Route path="account" element={<AccountPage />} /><Route path="account/password" element={<ChangePasswordPage />} /></Route>
-      <Route element={<PrivateRoute roles={['CUSTOMER']} />}><Route path="bookings" element={<BookingListPage />} /><Route path="book/:roomTypeId" element={<BookingFormPage />} /></Route>
+      <Route element={<PrivateRoute roles={['CUSTOMER']} />}><Route path="bookings" element={<BookingListPage />} /><Route path="book/:roomTypeId" element={<BookingFormPage />} /><Route path="bookings/:id/pay" element={<PaymentPage />} /></Route>
       <Route element={<PrivateRoute />}><Route path="bookings/:id" element={<BookingDetailPage />} /></Route>
       <Route element={<PrivateRoute roles={STAFF_ROLES} />}><Route path="reception" element={<ReceptionPage />} /><Route path="reception/bookings/:id" element={<StaffBookingPage />} /></Route>
       <Route element={<PrivateRoute roles={['ADMIN']} />}><Route path="admin/rooms" element={<AdminRoomsPage />} /></Route>
