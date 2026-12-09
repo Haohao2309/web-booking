@@ -15,6 +15,7 @@ import BookingFormPage from '../features/booking/pages/BookingFormPage'
 import PaymentPage from '../features/booking/pages/PaymentPage'
 import ReceptionPage from '../features/reception/pages/ReceptionPage'
 import StaffBookingPage from '../features/reception/pages/StaffBookingPage'
+import PaymentDeskPage from '../features/reception/pages/PaymentDeskPage'
 import AccountPage from '../features/account/pages/AccountPage'
 import SearchHotelsPage from '../features/catalog/pages/SearchHotelsPage'
 import HotelDetailPage from '../features/catalog/pages/HotelDetailPage'
@@ -61,7 +62,7 @@ export default function AppRoutes() {
       <Route element={<PrivateRoute />}><Route path="account" element={<AccountPage />} /><Route path="account/password" element={<ChangePasswordPage />} /></Route>
       <Route element={<PrivateRoute roles={['CUSTOMER']} />}><Route path="bookings" element={<BookingListPage />} /><Route path="book/:roomTypeId" element={<BookingFormPage />} /><Route path="bookings/:id/pay" element={<PaymentPage />} /></Route>
       <Route element={<PrivateRoute />}><Route path="bookings/:id" element={<BookingDetailPage />} /></Route>
-      <Route element={<PrivateRoute roles={STAFF_ROLES} />}><Route path="reception" element={<ReceptionPage />} /><Route path="reception/bookings/:id" element={<StaffBookingPage />} /></Route>
+      <Route element={<PrivateRoute roles={STAFF_ROLES} />}><Route path="reception" element={<ReceptionPage />} /><Route path="reception/bookings/:id" element={<StaffBookingPage />} /><Route path="reception/payments" element={<PaymentDeskPage />} /></Route>
       <Route element={<PrivateRoute roles={['ADMIN']} />}><Route path="admin/rooms" element={<AdminRoomsPage />} /></Route>
       {plannedRoutes().map(plannedRoute)}
       <Route path="forbidden" element={<section><h1>403 · Không đủ quyền</h1><Link to="/">Về trang chủ</Link></section>} />
