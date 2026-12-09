@@ -10,4 +10,10 @@ export const bookingApi = {
   mine: async (params, signal) => (await api.get('/v1/bookings/me', { params, signal })).data,
   get: async (id, signal) => (await api.get(`/v1/bookings/${path(id)}`, { signal })).data,
   cancel: async (id, reason) => (await api.post(`/v1/bookings/${path(id)}/cancel`, reason ? { reason } : {})).data,
+
+  // Staff (ADMIN, RECEPTIONIST): contract section 12.
+  list: async (params, signal) => (await api.get('/v1/bookings', { params, signal })).data,
+  confirm: async (id) => (await api.post(`/v1/bookings/${path(id)}/confirm`)).data,
+  checkIn: async (id) => (await api.post(`/v1/bookings/${path(id)}/check-in`)).data,
+  checkOut: async (id) => (await api.post(`/v1/bookings/${path(id)}/check-out`)).data,
 }
