@@ -19,11 +19,11 @@ export const MAIN_MENU = [
 ]
 
 export const ADMIN_MENU = [
+  { to: '/admin/hotels', label: 'Khách sạn', roles: ['ADMIN'], ready: true },
+  { to: '/admin/room-types', label: 'Loại phòng & giá', roles: ['ADMIN'], ready: true },
   { to: '/admin/rooms', label: 'Phòng', roles: ['ADMIN'], ready: true },
-  { to: '/admin/hotels', label: 'Khách sạn', roles: ['ADMIN'], ready: false, description: 'Tạo và sửa khách sạn: địa chỉ, giờ nhận/trả phòng, múi giờ và chính sách hủy.' },
-  { to: '/admin/room-types', label: 'Loại phòng & giá', roles: ['ADMIN'], ready: false, description: 'Quản lý loại phòng, sức chứa và giá cơ bản dùng để tính tiền đơn đặt phòng.' },
-  { to: '/admin/accounts', label: 'Tài khoản & phân quyền', roles: ['ADMIN'], ready: false, description: 'Tìm tài khoản, khóa/mở khóa và gán vai trò.' },
-  { to: '/admin/partners', label: 'Đối tác', roles: ['ADMIN'], ready: false, description: 'Quản lý đối tác và liên kết đối tác với phòng.' },
+  { to: '/admin/accounts', label: 'Tài khoản & phân quyền', roles: ['ADMIN'], ready: true },
+  { to: '/admin/partners', label: 'Đối tác', roles: ['ADMIN'], ready: true },
 ]
 
 export const ACCOUNT_MENU = [

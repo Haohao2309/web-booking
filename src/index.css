@@ -350,3 +350,7 @@ button.link-button:hover:not(:disabled) { background: none; color: #1e40af; }
 .desk-filters label.check { display: flex; align-items: center; gap: 8px; }
 .desk-filters label.check input { width: 16px; min-height: 16px; accent-color: #1d4ed8; }
 .hint.warn { color: #9a3412; }
+/* Administration */
+.admin-form { position: sticky; top: 16px; }
+.admin-form h2 { margin-top: 0; }
+@media (max-width: 850px) { .admin-form { position: static; } }
