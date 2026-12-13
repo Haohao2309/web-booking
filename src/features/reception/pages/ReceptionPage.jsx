@@ -1,13 +1,14 @@
 import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { bookingApi } from '../../../api/bookingApi'
-import { catalogApi } from '../../../api/catalogApi'
 import { useResource } from '../../../hooks/useResource'
 import ResourceState from '../../../components/ResourceState'
 import Pager from '../../../components/Pager'
 import { STATUS_LABELS } from '../../../constants'
 import { formatDate, formatMoney } from '../../../utils/formatDate'
 import { readDeskFilters, deskQuery } from '../../../utils/reception'
+import { useStaffHotels } from '../useStaffHotels'
+import NoHotels from '../components/NoHotels'
 
 const PAGE_SIZE = 20
 
@@ -24,15 +25,16 @@ export default function ReceptionPage() {
   const [params, setParams] = useSearchParams()
   const filters = readDeskFilters(params)
   const resource = useDesk(filters)
-  const hotelsLoader = useCallback((signal) => catalogApi.hotels({ page: 0, size: 100, sort: 'name,asc' }, signal), [])
-  const hotels = useResource(hotelsLoader).data?.items || []
+  const staffHotels = useStaffHotels().data
+  const hotels = staffHotels || []
   const [search, setSearch] = useState(filters.q || '')
   const apply = (changes) => setParams(deskQuery({ ...filters, ...changes, page: changes.page ?? 0 }))
 
   return <section className="page">
     <p className="eyebrow brand-eyebrow">Vận hành lưu trú</p>
     <h1 className="page-title">Quầy lễ tân</h1>
-    <p className="page-lead">Đơn của mọi khách sạn. Mở đơn để xác nhận, nhận phòng, trả phòng hoặc hủy.</p>
+    <p className="page-lead">Đơn của các khách sạn bạn phụ trách. Mở đơn để xác nhận, nhận phòng, trả phòng, đổi phòng hoặc hủy.</p>
+    <NoHotels hotels={staffHotels} />
     <form className="toolbar desk-filters" onSubmit={(e) => { e.preventDefault(); apply({ q: search.trim() }) }}>
       <label>Mã đơn hoặc email khách<input value={search} maxLength="320" onChange={(e) => setSearch(e.target.value)} placeholder="WBO261204-… hoặc email" /></label>
       <label>Trạng thái
@@ -43,7 +45,7 @@ export default function ReceptionPage() {
       </label>
       <label>Khách sạn
         <select value={filters.hotelId || ''} onChange={(e) => apply({ hotelId: e.target.value })}>
-          <option value="">Tất cả khách sạn</option>
+          <option value="">Tất cả khách sạn của tôi</option>
           {hotels.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
         </select>
       </label>

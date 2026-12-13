@@ -6,6 +6,7 @@ import { useResource } from '../../../hooks/useResource'
 import ResourceState from '../../../components/ResourceState'
 import Pager from '../../../components/Pager'
 import RecordForm from '../components/RecordForm'
+import RoomImagesPanel from '../components/RoomImagesPanel'
 import { useHotelOptions } from '../useHotelOptions'
 import { ROOM_FIELDS, formValues, roomPayload } from '../../../utils/admin'
 
@@ -24,6 +25,7 @@ export default function RoomsAdminPage() {
   const resource = useResource(loader)
   const [search, setSearch] = useState(q)
   const [editing, setEditing] = useState(null)
+  const [photosOf, setPhotosOf] = useState(null)
   const [message, setMessage] = useState({ text: '', failed: false })
   const apply = (changes) => {
     const next = { hotelId, roomTypeId, q, ...changes }
@@ -82,7 +84,8 @@ export default function RoomsAdminPage() {
             <td><span className={`badge ${r.locked ? 'pay-expired' : 'pay-paid'}`}>{r.locked ? 'Ngừng bán' : 'Đang bán'}</span></td>
             <td className="num">{r.upcomingBookings}</td>
             <td className="desk-actions">
-              <button type="button" className="secondary" onClick={() => { setEditing(r); setMessage({ text: '', failed: false }) }}>Sửa</button>
+              <button type="button" className="secondary" onClick={() => { setEditing(r); setPhotosOf(null); setMessage({ text: '', failed: false }) }}>Sửa</button>
+              <button type="button" className="secondary" onClick={() => { setPhotosOf(r); setEditing(null) }}>Ảnh</button>
               <button type="button" className={r.locked ? 'secondary' : 'secondary danger'} onClick={() => toggle(r)}>{r.locked ? 'Mở bán' : 'Ngừng bán'}</button>
             </td>
           </tr>)}</tbody>
@@ -93,6 +96,7 @@ export default function RoomsAdminPage() {
         fields={[{ name: 'roomTypeId', label: 'Loại phòng', type: 'select', required: true, options: typeOptions }, ...ROOM_FIELDS]}
         initial={formValues(ROOM_FIELDS, editing, { roomTypeId: editing.roomTypeId ? String(editing.roomTypeId) : '' })}
         onSave={save} onCancel={() => setEditing(null)} />}
+      {photosOf && <RoomImagesPanel key={photosOf.id} room={photosOf} onClose={() => setPhotosOf(null)} />}
     </div>
   </section>
 }
