@@ -51,7 +51,7 @@ export default function ChangeDatesBox({ detail, onChanged }) {
       <p className="price-line"><span>Đã thanh toán</span><strong>{formatMoney(quote.paidAmount)}</strong></p>
       {!quote.available && <p className="notice error">Không đủ phòng trống cho ngày mới (còn {quote.roomsFree}/{quote.roomsNeeded}).</p>}
       {quote.available && effect === 'refund' && <p className="notice">Hoàn lại {formatMoney(quote.refundAmount)} vào tài khoản đã thanh toán.</p>}
-      {quote.available && effect === 'extra' && <p className="notice">Phải trả thêm {formatMoney(quote.extraToPay)} (chuyển khoản hoặc tại quầy).</p>}
+      {quote.available && effect === 'extra' && <p className="notice">Phải trả thêm {formatMoney(quote.extraToPay)} (trực tuyến hoặc tại quầy).</p>}
     </div>}
     {error && <p className="notice error" role="alert">{error}</p>}
     <div className="toolbar">

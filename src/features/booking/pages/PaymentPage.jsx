@@ -10,16 +10,38 @@ import ResourceState from '../../../components/ResourceState'
 import { formatDate, formatDateTime, formatMoney } from '../../../utils/formatDate'
 import { keyFor } from '../../../utils/booking'
 import { stayQuery } from '../../../utils/stay'
-import { OPTION_LABELS, countdown, openPayment, paymentChoices, paymentPhase, secondsLeft } from '../../../utils/payment'
+import { OPTION_LABELS, countdown, methodChoices, openPayment, paymentChoices, paymentPhase, secondsLeft } from '../../../utils/payment'
 
 const newKey = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : `k-${Date.now()}-${Math.random().toString(36).slice(2)}`)
 
-// Gateways shown in Figma 37a that need a merchant contract first; listed but not selectable.
-const LATER_METHODS = [
-  ['VNPAY · thẻ ATM nội địa / Internet Banking', 'Chuyển sang cổng VNPAY để thanh toán.'],
-  ['Ví MoMo', 'Mở ứng dụng MoMo để xác nhận thanh toán.'],
-  ['Thẻ quốc tế Visa / Mastercard / JCB', 'Qua cổng thanh toán bảo mật, WBO không lưu số thẻ.'],
-]
+const METHOD_TEXT = {
+  VNPAY: ['VNPAY · thẻ ATM / Visa / Mastercard / QR ngân hàng', 'Chuyển sang cổng VNPAY; đơn được xác nhận ngay khi thanh toán xong. WBO không lưu số thẻ.'],
+  VIETQR: ['Chuyển khoản qua mã QR (VietQR)', 'Quét bằng app ngân hàng bất kỳ · tự xác nhận khi ngân hàng báo có · không mất phí.'],
+}
+// Gateway shown in Figma 37a that needs a merchant contract first; listed but not selectable.
+const LATER_METHODS = [['Ví MoMo', 'Mở ứng dụng MoMo để xác nhận thanh toán.']]
+
+/** Payment method radios: what the server has switched on, then gateways not offered yet. */
+function MethodPicker({ methods, method, onChange }) {
+  return <fieldset className="panel pay-options">
+    <legend>Phương thức</legend>
+    {methods.map((m, i) => <label key={m} className={`pay-option${method === m ? ' selected' : ''}`}>
+      <input type="radio" name="method" value={m} checked={method === m} onChange={() => onChange(m)} />
+      <span><strong>{METHOD_TEXT[m][0]}{i === 0 && <> <span className="badge">Khuyên dùng</span></>}</strong>
+        <span className="hint">{METHOD_TEXT[m][1]}</span></span>
+    </label>)}
+    {LATER_METHODS.map(([name, text]) => <label key={name} className="pay-option disabled">
+      <input type="radio" name="method" disabled />
+      <span><strong>{name}</strong><span className="hint">{text} Chưa hỗ trợ.</span></span>
+    </label>)}
+  </fieldset>
+}
+
+/** VNPAY: leave for the signed VNPAY page; VietQR: show the QR step. */
+function proceed(payment, onStarted) {
+  if (payment.method === 'VNPAY' && payment.payUrl) window.location.assign(payment.payUrl)
+  else onStarted(payment)
+}
 
 function HoldBanner({ until, now }) {
   const left = secondsLeft(until, now)
@@ -54,20 +76,25 @@ function BalanceStep({ detail, onStarted }) {
   const lastKey = useRef(null)
   const open = openPayment(detail)
   const due = Number(detail.payment.dueAmount)
+  const methods = methodChoices(detail)
+  const [method, setMethod] = useState(methods[0] || 'VIETQR')
   async function start() {
-    lastKey.current = keyFor(lastKey.current, { booking: detail.booking.id, option: 'BALANCE', due }, newKey)
+    lastKey.current = keyFor(lastKey.current, { booking: detail.booking.id, option: 'BALANCE', due, method }, newKey)
     setBusy(true); setError('')
-    try { onStarted(await paymentApi.start(detail.booking.id, 'BALANCE', lastKey.current.key)) } catch (e) { setError(errorMessage(e)); setBusy(false) }
+    try { proceed(await paymentApi.start(detail.booking.id, 'BALANCE', lastKey.current.key, method), onStarted) } catch (e) { setError(errorMessage(e)); setBusy(false) }
   }
   return <div className="detail-layout">
     <div className="stack">
       <section className="panel">
         <h2>Thanh toán phần còn lại · {formatMoney(due)}</h2>
-        <p className="hint">Đơn đã xác nhận. Chuyển khoản qua mã QR (VietQR); hoặc trả tại quầy khi nhận phòng.</p>
+        <p className="hint">Đơn đã xác nhận. Thanh toán trực tuyến bên dưới, hoặc trả tại quầy khi nhận phòng.</p>
         {open && <p className="notice">Bạn đang có yêu cầu chuyển khoản {formatMoney(open.amount)}. <button type="button" className="link-button" onClick={() => onStarted(open)}>Mở lại mã QR</button></p>}
+      </section>
+      <MethodPicker methods={methods} method={method} onChange={setMethod} />
+      <section className="panel">
         {error && <p className="notice error" role="alert">{error}</p>}
         <div className="toolbar">
-          <button type="button" disabled={busy} onClick={start}>{busy ? 'Đang tạo mã…' : 'Tạo mã chuyển khoản →'}</button>
+          <button type="button" disabled={busy || !methods.length} onClick={start}>{busy ? (method === 'VNPAY' ? 'Đang chuyển sang VNPAY…' : 'Đang tạo mã…') : method === 'VNPAY' ? 'Thanh toán qua VNPAY →' : 'Tạo mã chuyển khoản →'}</button>
           <Link className="button secondary" to={`/bookings/${detail.booking.id}`}>Để sau</Link>
         </div>
       </section>
@@ -76,10 +103,12 @@ function BalanceStep({ detail, onStarted }) {
   </div>
 }
 
-// Figma 37a: choose full payment or a 30% deposit; VietQR is the only method for now.
+// Figma 37a: choose full payment or a 30% deposit, then VNPAY or a VietQR transfer.
 function ChooseStep({ detail, onStarted }) {
   const now = useNow()
   const [option, setOption] = useState('FULL')
+  const methods = methodChoices(detail)
+  const [method, setMethod] = useState(methods[0] || 'VIETQR')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const lastKey = useRef(null)
@@ -96,16 +125,16 @@ function ChooseStep({ detail, onStarted }) {
   async function submit(event) {
     event.preventDefault()
     if (busy) return
-    lastKey.current = keyFor(lastKey.current, { booking: detail.booking.id, option }, newKey)
+    lastKey.current = keyFor(lastKey.current, { booking: detail.booking.id, option, method }, newKey)
     setBusy(true); setError('')
     try {
-      onStarted(await paymentApi.start(detail.booking.id, option, lastKey.current.key))
+      proceed(await paymentApi.start(detail.booking.id, option, lastKey.current.key, method), onStarted)
     } catch (e) {
       setError(errorMessage(e)); setBusy(false)
     }
   }
 
-  const unavailable = !detail.payment.onlinePaymentAvailable
+  const unavailable = !methods.length
   return <form className="detail-layout" onSubmit={submit}>
     <div className="stack">
       <HoldBanner until={detail.payment.holdExpiresAt} now={now} />
@@ -118,22 +147,11 @@ function ChooseStep({ detail, onStarted }) {
             <span className="hint">{c.rest ? `Phần còn lại ${formatMoney(c.rest)} trả tại quầy khi nhận phòng.` : 'Đơn được xác nhận ngay sau khi nhận tiền.'}</span></span>
         </label>)}
       </fieldset>
-      <fieldset className="panel pay-options">
-        <legend>Phương thức</legend>
-        <label className="pay-option selected">
-          <input type="radio" name="method" checked readOnly />
-          <span><strong>Chuyển khoản qua mã QR (VietQR) <span className="badge">Khuyên dùng</span></strong>
-            <span className="hint">Quét bằng app ngân hàng bất kỳ · tự xác nhận khi ngân hàng báo có · không mất phí.</span></span>
-        </label>
-        {LATER_METHODS.map(([name, text]) => <label key={name} className="pay-option disabled">
-          <input type="radio" name="method" disabled />
-          <span><strong>{name}</strong><span className="hint">{text} Chưa hỗ trợ.</span></span>
-        </label>)}
-      </fieldset>
-      {unavailable && <p className="notice error" role="alert">Thanh toán chuyển khoản tạm thời chưa mở. Vui lòng thử lại sau hoặc liên hệ khách sạn.</p>}
+      <MethodPicker methods={methods} method={method} onChange={setMethod} />
+      {unavailable && <p className="notice error" role="alert">Thanh toán trực tuyến tạm thời chưa mở. Vui lòng thử lại sau hoặc liên hệ khách sạn.</p>}
       {error && <p className="notice error" role="alert">{error}</p>}
       <div className="toolbar">
-        <button type="submit" disabled={busy || unavailable || secondsLeft(detail.payment.holdExpiresAt, now) === 0}>{busy ? 'Đang tạo mã…' : 'Tiếp tục thanh toán →'}</button>
+        <button type="submit" disabled={busy || unavailable || secondsLeft(detail.payment.holdExpiresAt, now) === 0}>{busy ? (method === 'VNPAY' ? 'Đang chuyển sang VNPAY…' : 'Đang tạo mã…') : method === 'VNPAY' ? 'Thanh toán qua VNPAY →' : 'Tiếp tục thanh toán →'}</button>
         <Link className="button secondary" to={`/bookings/${detail.booking.id}`}>Để sau</Link>
       </div>
       <p className="hint">Bấm “Tiếp tục” nhiều lần chỉ tạo một yêu cầu thanh toán. Số tiền do hệ thống tính.</p>
