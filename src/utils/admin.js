@@ -99,7 +99,7 @@ export const SERVICE_FIELDS = [
   { name: 'unitPrice', label: 'Đơn giá (₫)', type: 'number', required: true, min: 0, step: 1000 },
   { name: 'unit', label: 'Đơn vị (người, chuyến, kg…)', required: true, maxLength: 30 },
   { name: 'description', label: 'Mô tả', type: 'textarea', maxLength: 2000 },
-  { name: 'imageUrl', label: 'Ảnh (https://…)', maxLength: 500, pattern: /^https:\/\/\S+$/, hint: 'đường dẫn https' },
+  { name: 'imageUrl', label: 'Ảnh (https://…)', type: 'image', purpose: 'SERVICE', maxLength: 500, pattern: /^https:\/\/\S+$/, hint: 'đường dẫn https' },
   { name: 'active', label: 'Đang bán', type: 'checkbox' },
 ]
 
@@ -110,7 +110,7 @@ export const SUGGESTION_FIELDS = [
   { name: 'description', label: 'Mô tả', type: 'textarea', maxLength: 2000 },
   { name: 'latitude', label: 'Vĩ độ', type: 'number', step: 'any', min: -90, max: 90 },
   { name: 'longitude', label: 'Kinh độ', type: 'number', step: 'any', min: -180, max: 180 },
-  { name: 'imageUrl', label: 'Ảnh (https://…)', maxLength: 500, pattern: /^https:\/\/\S+$/, hint: 'đường dẫn https' },
+  { name: 'imageUrl', label: 'Ảnh (https://…)', type: 'image', purpose: 'SUGGESTION', maxLength: 500, pattern: /^https:\/\/\S+$/, hint: 'đường dẫn https' },
   { name: 'active', label: 'Đang hiển thị', type: 'checkbox' },
 ]
 

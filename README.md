@@ -1,5 +1,7 @@
 # Room / Stay — React frontend
 
+[![Frontend checks](https://github.com/Haohao2309/web-booking/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Haohao2309/web-booking/actions/workflows/ci.yml)
+
 Frontend (View) cho dự án cho thuê phòng: CUSTOMER, RECEPTIONIST, ADMIN. Backend REST riêng giữ nghiệp vụ và dữ liệu. Đây là frontend tích hợp API, không phải bản demo có database hoặc backend kèm theo.
 
 Quy trình áp dụng cho chức năng mới, mở rộng đối tượng và sửa lỗi: [Quy chuẩn phát triển chức năng View–Model–Controller](docs/QUY-TRINH-PHAT-TRIEN-CHUC-NANG.md).
