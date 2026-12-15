@@ -30,6 +30,7 @@ export const adminApi = {
   setTypeAmenities: async (typeId, ids) => (await api.put(`/v1/admin/room-types/${path(typeId)}/amenities`, { ids })).data,
   roomImages: async (roomId, signal) => (await api.get(`/v1/admin/rooms/${path(roomId)}/images`, { signal })).data,
   setRoomImages: async (roomId, urls) => (await api.put(`/v1/admin/rooms/${path(roomId)}/images`, { urls })).data,
+  uploadTicket: async (purpose) => (await api.post('/v1/admin/images/upload-ticket', { purpose })).data,
   userHotels: async (userId, signal) => (await api.get(`/v1/admin/users/${path(userId)}/hotels`, { signal })).data,
   setUserHotels: async (userId, ids) => (await api.put(`/v1/admin/users/${path(userId)}/hotels`, { ids })).data,
   hotels: resource('/v1/admin/hotels'),

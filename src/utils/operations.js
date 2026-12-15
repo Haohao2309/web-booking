@@ -17,8 +17,10 @@ export function urgent(room) {
   return Boolean(room.arrivingBooking) && room.status !== 'CLEAN'
 }
 
+export const MAX_ROOM_IMAGES = 10
+
 /** One https URL per line; blank lines dropped. Returns { urls, issue }. */
-export function parseImageUrls(text, max = 10) {
+export function parseImageUrls(text, max = MAX_ROOM_IMAGES) {
   const urls = String(text || '').split(/\r?\n/).map((u) => u.trim()).filter(Boolean)
   if (urls.length > max) return { urls, issue: `Tối đa ${max} ảnh.` }
   const bad = urls.find((u) => !/^https:\/\/\S+$/.test(u) || u.length > 500)
