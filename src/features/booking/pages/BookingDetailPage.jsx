@@ -6,6 +6,7 @@ import { useResource } from '../../../hooks/useResource'
 import ResourceState from '../../../components/ResourceState'
 import { STATUS_LABELS, policyText } from '../../../constants'
 import PaymentSummary from '../components/PaymentSummary'
+import ChangeDatesBox from '../components/ChangeDatesBox'
 import { useNow } from '../../../hooks/useNow'
 import { countdown, secondsLeft } from '../../../utils/payment'
 import { formatDate, formatDateTime, formatMoney, formatTime } from '../../../utils/formatDate'
@@ -49,7 +50,7 @@ function PayNow({ detail }) {
  * Booking detail. A staff page passes its own buttons as children; the server's
  * `actions` list says what is allowed now.
  */
-export function BookingDetailView({ detail, busy, onCancel, reasonRequired = false, children }) {
+export function BookingDetailView({ detail, busy, onCancel, onChanged, reasonRequired = false, children }) {
   const b = detail.booking
   return <div className="detail-layout">
     <div className="stack">
@@ -77,7 +78,13 @@ export function BookingDetailView({ detail, busy, onCancel, reasonRequired = fal
       <p className="hint">{policyText(detail.cancellationPolicy)}</p>
       {detail.freeCancelUntil && ['PENDING', 'CONFIRMED'].includes(b.status) && <p className="hint">Hủy miễn phí tới {formatDateTime(detail.freeCancelUntil, detail.timezone)} (giờ khách sạn).</p>}
       {detail.actions.includes('PAY') && <PayNow detail={detail} />}
+      {detail.actions.includes('PAY_BALANCE') && <div className="pay-now">
+        <p className="hint">Còn phải trả {formatMoney(detail.payment.dueAmount)}.</p>
+        <Link className="button" to={`/bookings/${detail.booking.id}/pay`}>Thanh toán phần còn lại</Link>
+      </div>}
       {children}
+      {detail.actions.includes('CHANGE_DATES') && onChanged && <ChangeDatesBox detail={detail} onChanged={onChanged} />}
+      <Link className="button secondary receipt-link" to={`/bookings/${detail.booking.id}/receipt`}>In phiếu xác nhận</Link>
       {detail.actions.includes('CANCEL') && <CancelBox busy={busy} onCancel={onCancel} reasonRequired={reasonRequired} />}
     </aside>
   </div>
@@ -112,6 +119,7 @@ export default function BookingDetailPage() {
     <h1 className="page-title">Chi tiết đơn đặt phòng</h1>
     {message && <p role="status" className={failed ? 'notice error' : 'notice success'}>{message}</p>}
     <ResourceState {...resource} />
-    {shown && <BookingDetailView detail={shown} busy={busy} onCancel={cancel} />}
+    {shown && <BookingDetailView detail={shown} busy={busy} onCancel={cancel}
+      onChanged={(next, text) => { setDetail(next); setMessage(text); setFailed(false) }} />}
   </section>
 }

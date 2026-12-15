@@ -1,13 +1,26 @@
-import { useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { notificationApi } from '../../api/notificationApi'
 import { useAuth } from '../../hooks/useAuth'
 import { ROLE_LABELS } from '../../constants'
 import { menuFor } from '../../constants/navigation'
 import { errorMessage } from '../../api/axiosClient'
 
+/** Unread notifications, refreshed whenever the page changes (reading them updates it). */
+function UnreadBadge() {
+  const { pathname } = useLocation()
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    notificationApi.unreadCount(controller.signal).then((d) => setCount(d.count)).catch(() => {})
+    return () => controller.abort()
+  }, [pathname])
+  return count > 0 ? <span className="count-badge" aria-label={`${count} thông báo chưa đọc`}>{count > 99 ? '99+' : count}</span> : null
+}
+
 function MenuLink({ item }) {
   return <NavLink to={item.to} end={item.end}>
-    {item.label}{!item.ready && <span className="soon">Sắp có</span>}
+    {item.label}{!item.ready && <span className="soon">Sắp có</span>}{item.badge === 'notifications' && <UnreadBadge />}
   </NavLink>
 }
 

@@ -13,7 +13,7 @@ export const MAIN_MENU = [
   { to: '/destinations', label: 'Điểm đến', ready: true },
   { to: '/services', label: 'Dịch vụ & tiện ích', ready: true },
   { to: '/bookings', label: 'Đơn của tôi', roles: ['CUSTOMER'], ready: true },
-  { to: '/notifications', label: 'Thông báo', roles: ['CUSTOMER'], ready: false, description: 'Thông báo xác nhận đơn, nhắc thanh toán, hủy và hoàn tiền; tải hóa đơn của đơn đã thanh toán.' },
+  { to: '/notifications', label: 'Thông báo', roles: ['CUSTOMER'], ready: true, badge: 'notifications' },
   { to: '/reception', label: 'Lễ tân', roles: STAFF_ROLES, ready: true, end: true },
   { to: '/reception/payments', label: 'Đối soát', roles: STAFF_ROLES, ready: true },
   { to: '/reception/housekeeping', label: 'Buồng phòng', roles: STAFF_ROLES, ready: true },

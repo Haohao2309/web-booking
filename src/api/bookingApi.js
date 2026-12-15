@@ -9,6 +9,9 @@ export const bookingApi = {
   create: async (data, idempotencyKey) => (await api.post('/v1/bookings', data, { headers: { 'Idempotency-Key': idempotencyKey } })).data,
   mine: async (params, signal) => (await api.get('/v1/bookings/me', { params, signal })).data,
   get: async (id, signal) => (await api.get(`/v1/bookings/${path(id)}`, { signal })).data,
+  /** Price and availability of the same booking on new dates; nothing is held. */
+  changeQuote: async (id, params, signal) => (await api.get(`/v1/bookings/${path(id)}/change-quote`, { params, signal })).data,
+  changeDates: async (id, data) => (await api.post(`/v1/bookings/${path(id)}/change-dates`, data)).data,
   cancel: async (id, reason) => (await api.post(`/v1/bookings/${path(id)}/cancel`, reason ? { reason } : {})).data,
 
   // Staff (ADMIN, RECEPTIONIST): contract section 12.

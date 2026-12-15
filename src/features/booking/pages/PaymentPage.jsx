@@ -47,6 +47,35 @@ function rebook(detail) {
   return `/room-types/${b.roomTypeId}${stayQuery({ checkIn: b.checkIn, checkOut: b.checkOut, guests: b.guests, rooms: b.rooms })}`
 }
 
+/** The rest of a confirmed stay (after a deposit or a date change that costs more). */
+function BalanceStep({ detail, onStarted }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const lastKey = useRef(null)
+  const open = openPayment(detail)
+  const due = Number(detail.payment.dueAmount)
+  async function start() {
+    lastKey.current = keyFor(lastKey.current, { booking: detail.booking.id, option: 'BALANCE', due }, newKey)
+    setBusy(true); setError('')
+    try { onStarted(await paymentApi.start(detail.booking.id, 'BALANCE', lastKey.current.key)) } catch (e) { setError(errorMessage(e)); setBusy(false) }
+  }
+  return <div className="detail-layout">
+    <div className="stack">
+      <section className="panel">
+        <h2>Thanh toán phần còn lại · {formatMoney(due)}</h2>
+        <p className="hint">Đơn đã xác nhận. Chuyển khoản qua mã QR (VietQR); hoặc trả tại quầy khi nhận phòng.</p>
+        {open && <p className="notice">Bạn đang có yêu cầu chuyển khoản {formatMoney(open.amount)}. <button type="button" className="link-button" onClick={() => onStarted(open)}>Mở lại mã QR</button></p>}
+        {error && <p className="notice error" role="alert">{error}</p>}
+        <div className="toolbar">
+          <button type="button" disabled={busy} onClick={start}>{busy ? 'Đang tạo mã…' : 'Tạo mã chuyển khoản →'}</button>
+          <Link className="button secondary" to={`/bookings/${detail.booking.id}`}>Để sau</Link>
+        </div>
+      </section>
+    </div>
+    <OrderSummary detail={detail} />
+  </div>
+}
+
 // Figma 37a: choose full payment or a 30% deposit; VietQR is the only method for now.
 function ChooseStep({ detail, onStarted }) {
   const now = useNow()
@@ -209,14 +238,17 @@ export default function PaymentPage() {
   const loader = useCallback((signal) => bookingApi.get(id, signal), [id])
   const resource = useResource(loader)
   const detail = resource.data
+  const balance = Boolean(detail?.actions.includes('PAY_BALANCE'))
 
   return <section className="page">
     <p className="breadcrumb"><Link to="/bookings">Đơn của tôi</Link> → {detail && <><Link to={`/bookings/${detail.booking.id}`}>Đơn {detail.booking.code}</Link> → </>}<span>Thanh toán</span></p>
-    <h1 className="page-title">{paymentId ? 'Chuyển khoản qua mã QR' : 'Chọn hình thức thanh toán'}</h1>
-    <p className="hint">{paymentId ? 'Bước 3/3 · Quét mã bằng ứng dụng ngân hàng.' : 'Bước 2/3 · Đơn đang được giữ chỗ. Số tiền được tính từ server.'}</p>
+    <h1 className="page-title">{paymentId ? 'Chuyển khoản qua mã QR' : balance ? 'Thanh toán phần còn lại' : 'Chọn hình thức thanh toán'}</h1>
+    <p className="hint">{paymentId ? 'Quét mã bằng ứng dụng ngân hàng.' : balance ? 'Số tiền được tính từ server.' : 'Bước 2/3 · Đơn đang được giữ chỗ. Số tiền được tính từ server.'}</p>
     <ResourceState {...resource} />
     {detail && (paymentId
       ? <TransferStep key={paymentId} paymentId={paymentId} detail={detail} onBack={() => setParams({})} />
-      : <ChooseStep detail={detail} onStarted={(p) => setParams({ payment: String(p.id) })} />)}
+      : balance
+        ? <BalanceStep detail={detail} onStarted={(p) => setParams({ payment: String(p.id) })} />
+        : <ChooseStep detail={detail} onStarted={(p) => setParams({ payment: String(p.id) })} />)}
   </section>
 }

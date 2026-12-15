@@ -37,6 +37,7 @@ export default function StaffBookingPage() {
     {message.text && <p role="status" className={message.failed ? 'notice error' : 'notice success'}>{message.text}</p>}
     <ResourceState {...resource} />
     {shown && <BookingDetailView detail={shown} busy={busy} reasonRequired
+      onChanged={(next, text) => { setDetail(next); setMessage({ text, failed: false }) }}
       onCancel={(reason) => run(() => bookingApi.cancel(id, reason), 'Đã hủy đơn. Phòng được mở bán lại.')}>
       <div className="desk-actions">
         {staffButtons(shown.actions).map((a) => <button key={a.action} type="button" disabled={busy} onClick={() => run(() => CALLS[a.action](id), a.done)}>{a.label}</button>)}
