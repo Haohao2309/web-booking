@@ -26,3 +26,11 @@ test('room code format and optional floor', () => {
   assert.match(formIssue(ROOM_FIELDS, { code: 'P 101', name: 'Phòng' }), /Mã phòng không hợp lệ/)
   assert.deepEqual(roomPayload({ code: 'P-101', name: 'Phòng 101', floorNumber: '' }, 7), { code: 'P-101', name: 'Phòng 101', roomTypeId: 7, floorNumber: null })
 })
+
+test('service and suggestion payloads', async () => {
+  const { servicePayload, suggestionPayload, SERVICE_FIELDS } = await import('../src/utils/admin.js')
+  assert.deepEqual(servicePayload({ name: ' Bữa sáng ', unitPrice: '120000', unit: 'người', description: '', imageUrl: '', active: true }, '3'),
+    { hotelId: 3, name: 'Bữa sáng', unitPrice: 120000, unit: 'người', description: null, imageUrl: null, active: true })
+  assert.match(formIssue(SERVICE_FIELDS, { name: 'A', unitPrice: '1', unit: 'x', imageUrl: 'http://a' }), /Ảnh/)
+  assert.equal(suggestionPayload({ name: 'Chợ', category: 'Mua sắm', latitude: '', longitude: '' }, 1).latitude, null)
+})

@@ -5,9 +5,12 @@ import { useResource } from '../../../hooks/useResource'
 import ResourceState from '../../../components/ResourceState'
 import Pager from '../../../components/Pager'
 import RecordForm from '../components/RecordForm'
+import CheckListPanel from '../components/CheckListPanel'
 import { useHotelOptions } from '../useHotelOptions'
 import { ROOM_TYPE_FIELDS, formValues, roomTypePayload } from '../../../utils/admin'
 import { formatMoney } from '../../../utils/formatDate'
+
+const loadAmenities = (signal) => adminApi.amenities.list({}, signal)
 
 // Quản trị loại phòng và giá: giá, sức chứa mới áp cho đơn mới; ngừng bán thì ẩn khỏi tìm kiếm.
 export default function RoomTypesAdminPage() {
@@ -16,6 +19,8 @@ export default function RoomTypesAdminPage() {
   const page = Number(params.get('page') || 0)
   const hotels = useHotelOptions()
   const [editing, setEditing] = useState(null)
+  const [amenitiesOf, setAmenitiesOf] = useState(null)
+  const amenities = useResource(loadAmenities).data || []
   const [message, setMessage] = useState('')
   const loader = useCallback((signal) => adminApi.roomTypes.list({ hotelId: hotelId || undefined, page, size: 20 }, signal), [hotelId, page])
   const resource = useResource(loader)
@@ -51,7 +56,7 @@ export default function RoomTypesAdminPage() {
             <td className="num">{formatMoney(t.basePrice)}</td>
             <td className="num">{t.capacity} · {t.rooms}</td>
             <td><span className={`badge ${t.active ? 'pay-paid' : 'pay-expired'}`}>{t.active ? 'Đang bán' : 'Ngừng bán'}</span></td>
-            <td className="desk-actions"><button type="button" className="secondary" onClick={() => { setEditing(t); setMessage('') }}>Sửa</button><Link to={`/admin/rooms?hotelId=${t.hotelId}&roomTypeId=${t.id}`}>Phòng →</Link></td>
+            <td className="desk-actions"><button type="button" className="secondary" onClick={() => { setEditing(t); setAmenitiesOf(null); setMessage('') }}>Sửa</button><button type="button" className="secondary" onClick={() => { setAmenitiesOf(t); setEditing(null) }}>Tiện ích</button><Link to={`/admin/rooms?hotelId=${t.hotelId}&roomTypeId=${t.id}`}>Phòng →</Link></td>
           </tr>)}</tbody>
         </table></div>}
         {resource.data && <Pager page={resource.data.page} totalPages={resource.data.totalPages} onChange={(p) => setParams({ ...(hotelId ? { hotelId } : {}), page: String(p) })} />}
@@ -59,6 +64,12 @@ export default function RoomTypesAdminPage() {
       {editing && <RecordForm key={`${editing.id || 'new'}-${editing.version ?? ''}`} title={editing.id ? `Sửa ${editing.name} · ${editing.hotelName}` : 'Thêm loại phòng'}
         fields={editing.id ? ROOM_TYPE_FIELDS : [{ name: 'hotelId', label: 'Khách sạn', type: 'select', required: true, options: hotels.map((h) => ({ value: String(h.id), label: h.name })) }, ...ROOM_TYPE_FIELDS]} initial={formValues(ROOM_TYPE_FIELDS, editing, { hotelId: editing.hotelId ? String(editing.hotelId) : hotelId })}
         onSave={save} onCancel={() => setEditing(null)} />}
+      {amenitiesOf && <CheckListPanel key={amenitiesOf.id} title={`Tiện ích · ${amenitiesOf.name} · ${amenitiesOf.hotelName}`}
+        hint="Tiện ích đã tắt vẫn có thể gán nhưng không hiện ở catalog."
+        options={amenities.map((a) => ({ id: a.id, label: a.active ? a.name : `${a.name} (đã tắt)` }))}
+        load={(signal) => adminApi.typeAmenities(amenitiesOf.id, signal)}
+        save={(ids) => adminApi.setTypeAmenities(amenitiesOf.id, ids)}
+        done="Đã lưu tiện ích của loại phòng." onClose={() => setAmenitiesOf(null)} />}
     </div>
   </section>
 }

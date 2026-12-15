@@ -93,3 +93,46 @@ export function roomPayload(v, roomTypeId) {
 export function partnerPayload(v) {
   return { name: trimmed(v.name), taxCode: trimmed(v.taxCode), contact: trimmed(v.contact), address: trimmed(v.address) }
 }
+
+export const SERVICE_FIELDS = [
+  { name: 'name', label: 'Tên dịch vụ', required: true, maxLength: 120 },
+  { name: 'unitPrice', label: 'Đơn giá (₫)', type: 'number', required: true, min: 0, step: 1000 },
+  { name: 'unit', label: 'Đơn vị (người, chuyến, kg…)', required: true, maxLength: 30 },
+  { name: 'description', label: 'Mô tả', type: 'textarea', maxLength: 2000 },
+  { name: 'imageUrl', label: 'Ảnh (https://…)', maxLength: 500, pattern: /^https:\/\/\S+$/, hint: 'đường dẫn https' },
+  { name: 'active', label: 'Đang bán', type: 'checkbox' },
+]
+
+export const SUGGESTION_FIELDS = [
+  { name: 'name', label: 'Tên địa điểm', required: true, maxLength: 150 },
+  { name: 'category', label: 'Nhóm (Tham quan, Ăn uống…)', required: true, maxLength: 50 },
+  { name: 'address', label: 'Địa chỉ', maxLength: 255 },
+  { name: 'description', label: 'Mô tả', type: 'textarea', maxLength: 2000 },
+  { name: 'latitude', label: 'Vĩ độ', type: 'number', step: 'any', min: -90, max: 90 },
+  { name: 'longitude', label: 'Kinh độ', type: 'number', step: 'any', min: -180, max: 180 },
+  { name: 'imageUrl', label: 'Ảnh (https://…)', maxLength: 500, pattern: /^https:\/\/\S+$/, hint: 'đường dẫn https' },
+  { name: 'active', label: 'Đang hiển thị', type: 'checkbox' },
+]
+
+export const AMENITY_FIELDS = [
+  { name: 'name', label: 'Tên tiện ích', required: true, maxLength: 100 },
+  { name: 'icon', label: 'Biểu tượng (tùy chọn)', maxLength: 255 },
+  { name: 'active', label: 'Đang dùng', type: 'checkbox' },
+]
+
+export function servicePayload(v, hotelId) {
+  return { hotelId: Number(hotelId), name: trimmed(v.name), unitPrice: Number(v.unitPrice), unit: trimmed(v.unit),
+    description: optional(v.description), imageUrl: optional(v.imageUrl), active: Boolean(v.active) }
+}
+
+export function suggestionPayload(v, hotelId) {
+  const lat = optional(v.latitude)
+  const lng = optional(v.longitude)
+  return { hotelId: Number(hotelId), name: trimmed(v.name), category: trimmed(v.category), address: optional(v.address),
+    description: optional(v.description), latitude: lat === null ? null : Number(lat), longitude: lng === null ? null : Number(lng),
+    imageUrl: optional(v.imageUrl), active: Boolean(v.active) }
+}
+
+export function amenityPayload(v) {
+  return { name: trimmed(v.name), icon: optional(v.icon), active: Boolean(v.active) }
+}

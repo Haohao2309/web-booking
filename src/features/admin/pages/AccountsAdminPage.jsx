@@ -7,6 +7,8 @@ import ResourceState from '../../../components/ResourceState'
 import Pager from '../../../components/Pager'
 import { ROLE_LABELS } from '../../../constants'
 import { formatDateTime } from '../../../utils/formatDate'
+import CheckListPanel from '../components/CheckListPanel'
+import { useHotelOptions } from '../useHotelOptions'
 
 // Quản trị tài khoản: đổi vai trò, khóa/mở khóa. Không tự đổi chính mình; luôn còn một quản trị
 // viên. Đổi vai trò hoặc khóa làm phiên đăng nhập của tài khoản đó hết hiệu lực.
@@ -15,6 +17,8 @@ export default function AccountsAdminPage() {
   const [filters, setFilters] = useState({ q: '', role: '', page: 0 })
   const [search, setSearch] = useState('')
   const [busy, setBusy] = useState(null)
+  const [hotelsOf, setHotelsOf] = useState(null)
+  const hotels = useHotelOptions()
   const [message, setMessage] = useState({ text: '', failed: false })
   const loader = useCallback((signal) => adminApi.users.list({ q: filters.q || undefined, role: filters.role || undefined, page: filters.page, size: 20 }, signal), [filters])
   const resource = useResource(loader)
@@ -54,11 +58,17 @@ export default function AccountsAdminPage() {
           </select>}</td>
           <td><span className={`badge ${a.enabled ? 'pay-paid' : 'pay-expired'}`}>{a.enabled ? 'Hoạt động' : 'Đã khóa'}</span></td>
           <td>{a.lastLogin ? formatDateTime(a.lastLogin) : <span className="hint">—</span>}</td>
-          <td>{self ? <span className="hint">Tài khoản của bạn</span> : <button type="button" className={a.enabled ? 'secondary danger' : 'secondary'} disabled={busy === a.id}
+          <td className="desk-actions">{a.role === 'RECEPTIONIST' && <button type="button" className="secondary" onClick={() => setHotelsOf(a)}>Khách sạn</button>}{self ? <span className="hint">Tài khoản của bạn</span> : <button type="button" className={a.enabled ? 'secondary danger' : 'secondary'} disabled={busy === a.id}
             onClick={() => run(a, () => adminApi.users.lock(a.id, a.enabled), (r) => r.enabled ? `Đã mở khóa ${r.email}.` : `Đã khóa ${r.email}; phiên đăng nhập của tài khoản này đã kết thúc.`)}>{a.enabled ? 'Khóa' : 'Mở khóa'}</button>}</td>
         </tr>
       })}</tbody>
     </table></div>}
+    {hotelsOf && <CheckListPanel key={hotelsOf.id} title={`Khách sạn của ${hotelsOf.fullName || hotelsOf.email}`}
+      hint="Lễ tân chỉ thấy đơn, thanh toán và buồng phòng của các khách sạn được chọn."
+      options={hotels.map((h) => ({ id: h.id, label: h.name }))}
+      load={(signal) => adminApi.userHotels(hotelsOf.id, signal).then((list) => list.map((h) => h.id))}
+      save={(ids) => adminApi.setUserHotels(hotelsOf.id, ids)}
+      done="Đã phân công khách sạn." onClose={() => setHotelsOf(null)} />}
     {resource.data && <Pager page={resource.data.page} totalPages={resource.data.totalPages} onChange={(page) => setFilters((f) => ({ ...f, page }))} />}
   </section>
 }

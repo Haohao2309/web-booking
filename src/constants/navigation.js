@@ -16,12 +16,16 @@ export const MAIN_MENU = [
   { to: '/notifications', label: 'Thông báo', roles: ['CUSTOMER'], ready: false, description: 'Thông báo xác nhận đơn, nhắc thanh toán, hủy và hoàn tiền; tải hóa đơn của đơn đã thanh toán.' },
   { to: '/reception', label: 'Lễ tân', roles: STAFF_ROLES, ready: true, end: true },
   { to: '/reception/payments', label: 'Đối soát', roles: STAFF_ROLES, ready: true },
+  { to: '/reception/housekeeping', label: 'Buồng phòng', roles: STAFF_ROLES, ready: true },
 ]
 
 export const ADMIN_MENU = [
   { to: '/admin/hotels', label: 'Khách sạn', roles: ['ADMIN'], ready: true },
   { to: '/admin/room-types', label: 'Loại phòng & giá', roles: ['ADMIN'], ready: true },
   { to: '/admin/rooms', label: 'Phòng', roles: ['ADMIN'], ready: true },
+  { to: '/admin/amenities', label: 'Tiện ích', roles: ['ADMIN'], ready: true },
+  { to: '/admin/services', label: 'Dịch vụ thêm', roles: ['ADMIN'], ready: true },
+  { to: '/admin/suggestions', label: 'Gợi ý lân cận', roles: ['ADMIN'], ready: true },
   { to: '/admin/accounts', label: 'Tài khoản & phân quyền', roles: ['ADMIN'], ready: true },
   { to: '/admin/partners', label: 'Đối tác', roles: ['ADMIN'], ready: true },
 ]

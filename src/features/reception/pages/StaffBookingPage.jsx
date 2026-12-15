@@ -6,6 +6,7 @@ import { useResource } from '../../../hooks/useResource'
 import ResourceState from '../../../components/ResourceState'
 import { BookingDetailView } from '../../booking/pages/BookingDetailPage'
 import { staffButtons } from '../../../utils/reception'
+import RoomMoves from '../components/RoomMoves'
 
 const CALLS = { CONFIRM: bookingApi.confirm, CHECK_IN: bookingApi.checkIn, CHECK_OUT: bookingApi.checkOut }
 
@@ -40,6 +41,7 @@ export default function StaffBookingPage() {
       <div className="desk-actions">
         {staffButtons(shown.actions).map((a) => <button key={a.action} type="button" disabled={busy} onClick={() => run(() => CALLS[a.action](id), a.done)}>{a.label}</button>)}
         {shown.actions.length === 0 && <p className="hint">Đơn ở trạng thái này không còn thao tác nào.</p>}
+        <RoomMoves detail={shown} onMoved={(next, text) => { setDetail(next); setMessage({ text, failed: false }) }} />
         {shown.booking.status === 'CONFIRMED' && !shown.actions.includes('CHECK_IN') && <p className="hint">Nhận phòng được từ ngày nhận phòng tới trước ngày trả phòng.</p>}
       </div>
     </BookingDetailView>}
