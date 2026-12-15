@@ -33,3 +33,24 @@ test('payment phase for the QR page', () => {
   assert.equal(paymentPhase({ status: 'PAID', reviewReason: 'LATE_PAYMENT' }, now), 'review')
   assert.equal(paymentPhase({ status: 'EXPIRED' }, now), 'expired')
 })
+
+test('VNPAY: methods from the server, no QR to reopen, return page phases', async () => {
+  const { methodChoices, vnpayMessage, vnpayPhase } = await import('../src/utils/payment.js')
+  assert.deepEqual(methodChoices({ payment: { paymentMethods: ['VNPAY', 'VIETQR'], onlinePaymentAvailable: true } }), ['VNPAY', 'VIETQR'])
+  assert.deepEqual(methodChoices({ payment: { paymentMethods: [], onlinePaymentAvailable: false } }), [])
+  // Older server without paymentMethods: VietQR when online payment is on.
+  assert.deepEqual(methodChoices({ payment: { onlinePaymentAvailable: true } }), ['VIETQR'])
+  const detail = { payment: { payments: [
+    { id: 1, status: 'PENDING', method: 'VIETQR' },
+    { id: 2, status: 'PENDING', method: 'VNPAY' },
+  ] } }
+  assert.equal(openPayment(detail).id, 1)
+  assert.equal(vnpayMessage('24'), 'Bạn đã hủy giao dịch.')
+  assert.equal(vnpayMessage('09'), 'Thẻ/tài khoản chưa đăng ký Internet Banking.')
+  assert.equal(vnpayMessage('XX'), 'Giao dịch không thành công.')
+  assert.equal(vnpayPhase('APPLIED'), 'paid')
+  assert.equal(vnpayPhase('ALREADY_PAID'), 'paid')
+  assert.equal(vnpayPhase('LATE_PAYMENT'), 'review')
+  assert.equal(vnpayPhase('FAILED'), 'failed')
+  assert.equal(vnpayPhase('UNKNOWN_REFERENCE'), 'error')
+})
