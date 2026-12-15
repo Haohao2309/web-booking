@@ -47,10 +47,10 @@ function PaymentsTable({ items, admin, busyId, run }) {
         {p.reviewReason && <><br /><span className="hint warn">{REVIEW_LABELS[p.reviewReason] || p.reviewReason}</span></>}
         {p.transactionId && <><br /><span className="hint">GD {p.transactionId}</span></>}</td>
       <td>{p.refundStatus ? <span className={`badge refund-${p.refundStatus.toLowerCase()}`}>{REFUND_STATUS_LABELS[p.refundStatus]}</span> : <span className="hint">—</span>}</td>
-      {admin && <td className="desk-actions">
+      {admin && <td><div className="row-buttons">
         {paymentActions(p).includes('CONFIRM') && <RowAction label="Ghi nhận tiền" field="Mã giao dịch trên sao kê" placeholder="FT26120512345" pattern={BANK_REFERENCE} busy={busyId === p.id} onSubmit={(v) => run(p.id, () => paymentApi.confirm(p.id, v), (r) => r.result === 'APPLIED' ? `Đã ghi nhận ${p.reference}; đơn ${p.bookingCode} được xác nhận.` : `Đã ghi nhận ${p.reference} nhưng không áp vào đơn (${REVIEW_LABELS[r.result] || r.result}); hãy hoàn tiền.`)} />}
         {paymentActions(p).includes('REFUND') && <RowAction label="Hoàn tiền" field="Lý do hoàn" placeholder="Tiền tới sau khi hết giữ phòng" busy={busyId === p.id} onSubmit={(v) => run(p.id, () => paymentApi.refund(p.id, v), () => `Đã tạo yêu cầu hoàn ${formatMoney(p.amount)} cho ${p.reference}.`)} />}
-      </td>}
+      </div></td>}
     </tr>)}</tbody>
   </table></div>
 }
@@ -64,9 +64,9 @@ function RefundsTable({ items, admin, busyId, run }) {
       <td className="num">{formatMoney(r.amount)}</td>
       <td>{r.reason}<br /><span className="hint">{formatDateTime(r.createdAt)}</span></td>
       <td><span className={`badge refund-${r.status.toLowerCase()}`}>{REFUND_STATUS_LABELS[r.status] || r.status}</span>{r.reference && <><br /><span className="hint">GD hoàn {r.reference} · {formatDateTime(r.refundedAt)}</span></>}</td>
-      {admin && <td className="desk-actions">
+      {admin && <td><div className="row-buttons">
         {r.status === 'PENDING' && <RowAction label="Đã chuyển trả" field="Mã giao dịch chuyển trả" placeholder="FT26120599" pattern={BANK_REFERENCE} busy={busyId === r.id} onSubmit={(v) => run(r.id, () => paymentApi.completeRefund(r.id, v), () => `Đã ghi nhận hoàn ${formatMoney(r.amount)} cho đơn ${r.bookingCode}.`)} />}
-      </td>}
+      </div></td>}
     </tr>)}</tbody>
   </table></div>
 }

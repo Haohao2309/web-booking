@@ -51,7 +51,7 @@ export default function HotelRecordsPage({ title, lead, api, fields, payload, co
           <tbody>{resource.data.items.map((row) => <tr key={row.id}>
             {columns.map(([label, render]) => <td key={label}>{render(row)}</td>)}
             <td><span className={`badge ${row.active ? 'pay-paid' : 'pay-expired'}`}>{row.active ? 'Đang hiện' : 'Đã ẩn'}</span></td>
-            <td><button type="button" className="secondary" onClick={() => { setEditing(row); setMessage('') }}>Sửa</button></td>
+            <td><div className="row-buttons"><button type="button" className="secondary" onClick={() => { setEditing(row); setMessage('') }}>Sửa</button></div></td>
           </tr>)}</tbody>
         </table></div>}
         {resource.data && <Pager page={resource.data.page} totalPages={resource.data.totalPages} onChange={(p) => setParams({ ...(hotelId ? { hotelId } : {}), page: String(p) })} />}

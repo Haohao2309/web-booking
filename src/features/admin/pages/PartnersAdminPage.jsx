@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { adminApi } from '../../../api/adminApi'
 import { errorMessage } from '../../../api/axiosClient'
 import { useResource } from '../../../hooks/useResource'
+import { useReveal } from '../../../hooks/useReveal'
 import ResourceState from '../../../components/ResourceState'
 import Pager from '../../../components/Pager'
 import RecordForm from '../components/RecordForm'
@@ -11,6 +12,7 @@ import { PARTNER_FIELDS, formValues, partnerPayload } from '../../../utils/admin
 function PartnerRooms({ partner }) {
   const loader = useCallback((signal) => adminApi.partners.rooms(partner.id, { page: 0, size: 100 }, signal), [partner.id])
   const linked = useResource(loader)
+  const panel = useReveal()
   const [code, setCode] = useState('')
   const [message, setMessage] = useState({ text: '', failed: false })
 
@@ -31,7 +33,7 @@ function PartnerRooms({ partner }) {
     linked.reload()
   }
 
-  return <section className="panel">
+  return <section ref={panel} className="panel">
     <h2>Phòng của {partner.name}</h2>
     <form className="toolbar" onSubmit={link}>
       <label>Mã phòng<input value={code} maxLength="50" onChange={(e) => setCode(e.target.value)} placeholder="AH-201" /></label>
@@ -82,10 +84,10 @@ export default function PartnersAdminPage() {
             <td><strong>{p.name}</strong><br /><span className="hint">{p.address}</span></td>
             <td>{p.taxCode}</td>
             <td>{p.contact}</td>
-            <td className="desk-actions">
+            <td><div className="row-buttons">
               <button type="button" className="secondary" onClick={() => { setEditing(p); setSelected(null); setMessage('') }}>Sửa</button>
               <button type="button" className="secondary" onClick={() => { setSelected(p); setEditing(null) }}>Phòng</button>
-            </td>
+            </div></td>
           </tr>)}</tbody>
         </table></div>}
         {resource.data && <Pager page={resource.data.page} totalPages={resource.data.totalPages} onChange={(page) => setFilters((f) => ({ ...f, page }))} />}

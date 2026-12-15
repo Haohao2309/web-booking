@@ -43,7 +43,7 @@ export default function HotelsAdminPage() {
             <td><strong>{h.name}</strong><br /><span className="hint">{[h.city, h.address].filter(Boolean).join(' · ')}</span></td>
             <td>{shortTime(h.checkInTime)} · {shortTime(h.checkOutTime)}<br /><span className="hint">{h.timezone}</span></td>
             <td className="num">{h.roomTypes} · {h.rooms}</td>
-            <td className="desk-actions"><button type="button" className="secondary" onClick={() => { setEditing(h); setMessage('') }}>Sửa</button><Link to={`/admin/room-types?hotelId=${h.id}`}>Loại phòng →</Link></td>
+            <td><div className="row-buttons"><button type="button" className="secondary" onClick={() => { setEditing(h); setMessage('') }}>Sửa</button><Link to={`/admin/room-types?hotelId=${h.id}`}>Loại phòng →</Link></div></td>
           </tr>)}</tbody>
         </table></div>}
         {resource.data && <Pager page={resource.data.page} totalPages={resource.data.totalPages} onChange={(page) => setFilters((f) => ({ ...f, page }))} />}

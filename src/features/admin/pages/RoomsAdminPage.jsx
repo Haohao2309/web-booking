@@ -83,11 +83,11 @@ export default function RoomsAdminPage() {
             <td>{r.roomTypeName || <span className="hint">Chưa gắn loại phòng</span>}<br /><span className="hint">{r.hotelName}</span></td>
             <td><span className={`badge ${r.locked ? 'pay-expired' : 'pay-paid'}`}>{r.locked ? 'Ngừng bán' : 'Đang bán'}</span></td>
             <td className="num">{r.upcomingBookings}</td>
-            <td className="desk-actions">
+            <td><div className="row-buttons">
               <button type="button" className="secondary" onClick={() => { setEditing(r); setPhotosOf(null); setMessage({ text: '', failed: false }) }}>Sửa</button>
               <button type="button" className="secondary" onClick={() => { setPhotosOf(r); setEditing(null) }}>Ảnh</button>
               <button type="button" className={r.locked ? 'secondary' : 'secondary danger'} onClick={() => toggle(r)}>{r.locked ? 'Mở bán' : 'Ngừng bán'}</button>
-            </td>
+            </div></td>
           </tr>)}</tbody>
         </table></div>}
         {resource.data && <Pager page={resource.data.page} totalPages={resource.data.totalPages} onChange={(p) => setParams({ ...Object.fromEntries(params), page: String(p) })} />}

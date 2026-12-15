@@ -84,7 +84,7 @@ export function BookingDetailView({ detail, busy, onCancel, onChanged, reasonReq
       </div>}
       {children}
       {detail.actions.includes('CHANGE_DATES') && onChanged && <ChangeDatesBox detail={detail} onChanged={onChanged} />}
-      <Link className="button secondary receipt-link" to={`/bookings/${detail.booking.id}/receipt`}>In phiếu xác nhận</Link>
+      <Link className="button secondary" to={`/bookings/${detail.booking.id}/receipt`}>In phiếu xác nhận</Link>
       {detail.actions.includes('CANCEL') && <CancelBox busy={busy} onCancel={onCancel} reasonRequired={reasonRequired} />}
     </aside>
   </div>

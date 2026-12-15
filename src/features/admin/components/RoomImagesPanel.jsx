@@ -2,12 +2,14 @@ import { useCallback, useState } from 'react'
 import { adminApi } from '../../../api/adminApi'
 import { errorMessage } from '../../../api/axiosClient'
 import { useResource } from '../../../hooks/useResource'
+import { useReveal } from '../../../hooks/useReveal'
 import { parseImageUrls } from '../../../utils/operations'
 
 function Editor({ room, initial, onClose }) {
   const [text, setText] = useState(initial.join('\n'))
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState({ text: '', failed: false })
+  const panel = useReveal()
   const { urls, issue } = parseImageUrls(text)
 
   async function submit(event) {
@@ -18,7 +20,7 @@ function Editor({ room, initial, onClose }) {
     setBusy(false)
   }
 
-  return <form className="panel admin-form" onSubmit={submit}>
+  return <form ref={panel} className="panel admin-form" onSubmit={submit}>
     <h2>Ảnh phòng {room.code}</h2>
     <p className="hint">Mỗi dòng một đường dẫn https://, tối đa 10 ảnh. Ảnh đầu tiên làm ảnh đại diện của loại phòng và khách sạn.</p>
     <label>Đường dẫn ảnh<textarea rows="6" value={text} onChange={(e) => setText(e.target.value)} /></label>

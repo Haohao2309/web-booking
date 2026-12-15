@@ -56,7 +56,7 @@ export default function RoomTypesAdminPage() {
             <td className="num">{formatMoney(t.basePrice)}</td>
             <td className="num">{t.capacity} · {t.rooms}</td>
             <td><span className={`badge ${t.active ? 'pay-paid' : 'pay-expired'}`}>{t.active ? 'Đang bán' : 'Ngừng bán'}</span></td>
-            <td className="desk-actions"><button type="button" className="secondary" onClick={() => { setEditing(t); setAmenitiesOf(null); setMessage('') }}>Sửa</button><button type="button" className="secondary" onClick={() => { setAmenitiesOf(t); setEditing(null) }}>Tiện ích</button><Link to={`/admin/rooms?hotelId=${t.hotelId}&roomTypeId=${t.id}`}>Phòng →</Link></td>
+            <td><div className="row-buttons"><button type="button" className="secondary" onClick={() => { setEditing(t); setAmenitiesOf(null); setMessage('') }}>Sửa</button><button type="button" className="secondary" onClick={() => { setAmenitiesOf(t); setEditing(null) }}>Tiện ích</button><Link to={`/admin/rooms?hotelId=${t.hotelId}&roomTypeId=${t.id}`}>Phòng →</Link></div></td>
           </tr>)}</tbody>
         </table></div>}
         {resource.data && <Pager page={resource.data.page} totalPages={resource.data.totalPages} onChange={(p) => setParams({ ...(hotelId ? { hotelId } : {}), page: String(p) })} />}
