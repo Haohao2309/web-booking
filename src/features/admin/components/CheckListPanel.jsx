@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { errorMessage } from '../../../api/axiosClient'
 import { useResource } from '../../../hooks/useResource'
+import { useReveal } from '../../../hooks/useReveal'
 
 /**
  * Pick a set of ids from `options` ({id, label}) and save it as a whole. `load(signal)` returns
@@ -13,6 +14,7 @@ export default function CheckListPanel({ title, hint, options, load, save, onClo
   const [picked, setPicked] = useState(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState({ text: '', failed: false })
+  const panel = useReveal()
   const chosen = picked ?? new Set(current.data || [])
 
   function toggle(id) {
@@ -28,7 +30,7 @@ export default function CheckListPanel({ title, hint, options, load, save, onClo
     setBusy(false)
   }
 
-  return <form className="panel admin-form" onSubmit={submit}>
+  return <form ref={panel} className="panel admin-form" onSubmit={submit}>
     <h2>{title}</h2>
     {hint && <p className="hint">{hint}</p>}
     {current.loading && <p role="status">Đang tải…</p>}

@@ -70,16 +70,16 @@ export default function HousekeepingPage() {
     {resource.data?.items.length > 0 && <div className="table-wrap"><table className="desk-table">
       <thead><tr><th>Phòng</th><th>Hôm nay</th><th>Buồng phòng</th><th /></tr></thead>
       <tbody>{resource.data.items.map((r) => <tr key={r.id} className={urgent(r) ? 'row-urgent' : ''}>
-        <td><strong>{r.code}</strong>{r.locked && <span className="badge pay-expired"> Ngừng bán</span>}<br /><span className="hint">{r.roomTypeName} · {r.hotelName}{r.floorNumber !== null ? ` · tầng ${r.floorNumber}` : ''}</span></td>
+        <td><strong>{r.code}</strong>{r.locked && <> <span className="badge pay-expired">Ngừng bán</span></>}<br /><span className="hint">{r.roomTypeName} · {r.hotelName}{r.floorNumber !== null ? ` · tầng ${r.floorNumber}` : ''}</span></td>
         <td>{todayLabel(r).map((t) => <div key={t}>{t}</div>)}{todayLabel(r).length === 0 && <span className="hint">Trống</span>}</td>
         <td><span className={`badge hk-${r.status.toLowerCase()}`}>{HOUSEKEEPING_LABELS[r.status]}</span>
           {r.note && <><br /><span className="hint">{r.note}</span></>}
           {r.updatedAt && <><br /><span className="hint">{formatDateTime(r.updatedAt)}</span></>}</td>
-        <td className="desk-actions">
+        <td><div className="row-buttons">
           {Object.keys(HOUSEKEEPING_LABELS).filter((k) => k !== r.status).map((k) =>
             <button key={k} type="button" className="secondary" disabled={busy === r.id} onClick={() => save(r, k)}>{HOUSEKEEPING_LABELS[k]}</button>)}
           <NoteBox room={r} busy={busy === r.id} onSave={(note) => save(r, r.status, note)} />
-        </td>
+        </div></td>
       </tr>)}</tbody>
     </table></div>}
     {resource.data && <Pager page={resource.data.page} totalPages={resource.data.totalPages} onChange={(p) => apply({ page: String(p) })} />}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { errorCode, errorMessage } from '../../../api/axiosClient'
+import { useReveal } from '../../../hooks/useReveal'
 import { formIssue } from '../../../utils/admin'
 
 function Field({ field, value, onChange }) {
@@ -27,6 +28,7 @@ export default function RecordForm({ title, fields, initial, onSave, onCancel, c
   const [values, setValues] = useState(initial)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const panel = useReveal()
   const issue = formIssue(fields, values)
   async function submit(event) {
     event.preventDefault()
@@ -39,7 +41,7 @@ export default function RecordForm({ title, fields, initial, onSave, onCancel, c
       setBusy(false)
     }
   }
-  return <form className="panel admin-form" onSubmit={submit} noValidate>
+  return <form ref={panel} className="panel admin-form" onSubmit={submit} noValidate>
     <h2>{title}</h2>
     {children}
     {fields.map((f) => <Field key={f.name} field={f} value={values[f.name]} onChange={(v) => setValues((s) => ({ ...s, [f.name]: v }))} />)}

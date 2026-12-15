@@ -33,7 +33,7 @@ export default function AmenitiesAdminPage() {
             <td><strong>{a.name}</strong>{a.icon && <><br /><span className="hint">{a.icon}</span></>}</td>
             <td className="num">{a.roomTypes}</td>
             <td><span className={`badge ${a.active ? 'pay-paid' : 'pay-expired'}`}>{a.active ? 'Đang dùng' : 'Đã tắt'}</span></td>
-            <td><button type="button" className="secondary" onClick={() => { setEditing(a); setMessage('') }}>Sửa</button></td>
+            <td><div className="row-buttons"><button type="button" className="secondary" onClick={() => { setEditing(a); setMessage('') }}>Sửa</button></div></td>
           </tr>)}</tbody>
         </table></div>}
       </div>

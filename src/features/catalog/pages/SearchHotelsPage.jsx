@@ -74,7 +74,7 @@ export default function SearchHotelsPage() {
         </div>
         <label>Sắp xếp<select name="sort" defaultValue={sort}>{SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select></label>
         {formError && <p className="error" role="alert">{formError}</p>}
-        <button>Xem khách sạn phù hợp →</button>
+        <button>Tìm khách sạn →</button>
         <Link className="button secondary" to="/hotels">Đặt lại tiêu chí</Link>
       </form>
       <div>
