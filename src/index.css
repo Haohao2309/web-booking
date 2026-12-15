@@ -8,7 +8,7 @@ button, .button { display: inline-flex; align-items: center; justify-content: ce
 button:disabled { opacity: .5; cursor: not-allowed; }
 button:hover:not(:disabled), .button:hover { background: #1e40af; }
 .secondary { background: white; border-color: #cbd5e1; color: #0f172a; }
-.secondary:hover:not(:disabled) { color: white; }
+.secondary:hover:not(:disabled) { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
 input, select, textarea { width: 100%; min-height: 46px; border: 1px solid #cbd5e1; background: white; border-radius: 7px; padding: 11px; font: inherit; color: #0f172a; }
 input[type=checkbox], input[type=radio] { flex: none; width: 16px; min-height: 16px; accent-color: #1d4ed8; }
 label { display: grid; gap: 7px; margin-bottom: 16px; font-size: 14px; font-weight: 600; }
@@ -142,7 +142,6 @@ main { max-width: none; padding: 0 var(--gutter) 40px; }
 .home-section .section-heading p { color: #64748b; margin: 0 0 20px; }
 .destination-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 .destination-card { display: block; min-height: 150px; padding: 0 18px 14px; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 16px; text-align: left; background: #fff; color: #0f172a; }
-.destination-card:hover, .destination-card.selected { background: #fff; color: #0f172a; transform: translateY(-2px); }
 .destination-image { display: block; height: 86px; margin: 0 -18px 14px; background: #dbeafe; }
 .destination-card strong, .destination-card small { display: block; }
 .destination-card small { margin-top: 5px; color: #64748b; font-size: 13px; font-weight: 400; }
@@ -241,7 +240,6 @@ label + .hint { margin-top: -8px; }
 .stay-search button { border-radius: 22px; }
 .type-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .type-card { display: grid; gap: 6px; align-content: start; border-radius: 16px; color: inherit; text-decoration: none; }
-.type-card:hover { border-color: #93c5fd; }
 .type-card img, .type-card .photo-placeholder { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; }
 .type-card h3 { margin: 8px 0 0; color: #0f172a; }
 .type-card p { margin: 0; color: #64748b; font-size: 14px; }
@@ -426,6 +424,41 @@ button.link-button:hover:not(:disabled) { background: none; color: #1e40af; }
   .header-login, .header-list { padding: 8px 14px; min-height: 40px; }
   .toolbar > label:not(.check) { flex: 1 1 100%; }
   .admin-layout .desk-table { min-width: 760px; }
+}
+/* Hover and motion. Only for pointers that can hover (a tap would leave the effect stuck on), and
+   only things that react to a click lift up; plain information cards stay still. */
+button, .button, a, summary, input, select, textarea, .desk-table tr, .pay-option, .check-list label, .inbox li { transition: color .15s, background-color .15s, background-size .2s, border-color .15s, box-shadow .2s, transform .15s; }
+.type-card, .destination-card, .result-card, .booking-card { transition: border-color .2s, box-shadow .2s, transform .2s; }
+/* The single link of these cards covers the whole card. The link itself must never get a
+   transform or position: its ::after would then be sized to the link, not the card. */
+.result-card:has(a), .booking-card { position: relative; }
+.result-card a::after, .booking-card > a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.result-card:has(a), .booking-card { cursor: pointer; }
+nav > a { padding-bottom: 4px; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; }
+nav > a.active { background-size: 100% 2px; }
+@media (hover: hover) {
+  button:hover:not(:disabled, .secondary, .link-button, .header-login), .button:hover:not(.secondary, .header-login) { box-shadow: 0 6px 16px rgba(37, 99, 235, .28); }
+  button.danger:hover:not(:disabled, .secondary) { box-shadow: 0 6px 16px rgba(185, 28, 28, .25); }
+  button:hover:not(:disabled, .link-button), .button:hover { transform: translateY(-1px); }
+  button:active:not(:disabled), .button:active { transform: none; box-shadow: none; }
+  .row-buttons button:hover:not(:disabled), .result-card .button:hover { transform: none; }
+  .header-login:hover:not(:disabled) { background: #eff6ff; color: #1d4ed8; }
+  a:not(.button):hover { color: #1e40af; }
+  .breadcrumb a:hover, .auth-form-options a:hover, .auth-register a:hover { text-decoration: underline; }
+  nav > a:hover { background-size: 100% 2px; }
+  .nav-group summary:hover, .account .nav-group summary:hover { color: #1d4ed8; }
+  .type-card:hover, .destination-card:hover, .result-card:has(a):hover, .booking-card:hover { border-color: #93c5fd; box-shadow: 0 12px 28px rgba(15, 23, 42, .1); transform: translateY(-3px); }
+  .type-card:hover h3, .destination-card:hover h3, .result-card:has(a):hover h3, .booking-card:hover h3 { color: #1d4ed8; }
+  input:hover:not(:disabled, :focus), select:hover:not(:disabled, :focus), textarea:hover:not(:disabled, :focus) { border-color: #60a5fa; }
+  .desk-table tbody tr:hover td { background: #f1f7ff; }
+  .desk-table tbody tr.row-urgent:hover td { background: #ffedd5; }
+  .pay-option:not(.disabled, .selected):hover { border-color: #93c5fd; background: #f8fbff; }
+  .check-list label:hover { color: #1d4ed8; cursor: pointer; }
+  .inbox li:hover { border-color: #93c5fd; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; }
+  button:hover, .button:hover, .type-card:hover, .destination-card:hover, .result-card:hover, .booking-card:hover { transform: none !important; }
 }
 @media print {
   header:not(.receipt-head), footer:not(.receipt-foot), nav, .no-print, .skip { display: none !important; }
