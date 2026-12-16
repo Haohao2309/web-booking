@@ -32,6 +32,10 @@ npm run build
 
 Khi host SPA, rewrite URL ứng dụng về index.html, nhưng không rewrite các request API. Vite proxy chỉ dùng cho dev; production cần reverse proxy `/api` tới backend hoặc cấu hình `VITE_API_BASE_URL` là URL API và CORS tương ứng. Bật cookie Secure qua HTTPS. CI GitHub Actions chạy npm ci, lint, test và build trên PR/push main.
 
+## Docker
+
+`Dockerfile` build ứng dụng và phục vụ bằng Nginx ở cổng 8080, chuyển `/api` sang backend (`API_UPSTREAM`, mặc định `http://api:8080`). Cấu hình Nginx: `docker/nginx.conf.template`. Chạy cả hệ thống bằng `compose.yaml` ở repository api-booking; xem README bên đó.
+
 ## Đánh giá project ban đầu và thay đổi
 
 | Phát hiện | Vì sao cần sửa/thêm | Đã thực hiện |

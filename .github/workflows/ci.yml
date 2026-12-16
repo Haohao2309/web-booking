@@ -18,3 +18,16 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t web-booking:ci .
+      - name: Serve the app and its routes
+        run: |
+          docker run -d --name web -p 5173:8080 web-booking:ci
+          curl --fail --silent --retry 10 --retry-delay 1 --retry-all-errors http://localhost:5173/ | grep -q 'id="root"'
+          curl --fail --silent http://localhost:5173/hotels/1 | grep -q 'id="root"'
+      - name: Nginx log
+        if: failure()
+        run: docker logs web
