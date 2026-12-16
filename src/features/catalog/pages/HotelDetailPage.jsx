@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { catalogApi } from '../../../api/catalogApi'
 import { useResource } from '../../../hooks/useResource'
 import ResourceState from '../../../components/ResourceState'
@@ -20,16 +20,26 @@ function RoomTypes({ hotelId, criteria }) {
   const nights = nightsBetween(criteria.checkIn, criteria.checkOut)
   const page = Math.max(0, Number.parseInt(criteria.page || '0', 10) || 0)
   const key = searchQuery(criteria)
+  // Set by the stay bar on every press, so checking the same dates again asks the server again.
+  const checkedAt = useLocation().state?.checkedAt
+  const [openedAt] = useState(checkedAt)
+  const section = useRef(null)
   const loader = useCallback((signal) => {
+    void checkedAt
     const query = readSearch(new URLSearchParams(key))
     return catalogApi.hotelRoomTypes(hotelId, {
       checkIn: query.checkIn, checkOut: query.checkOut, guests: query.guests, rooms: roomsOf(query),
       page, size: PAGE_SIZE, sort: 'price,asc',
     }, signal)
-  }, [hotelId, key, page])
+  }, [hotelId, key, page, checkedAt])
   const resource = useResource(loader)
   const result = resource.data
-  return <section className="home-section">
+  // The rooms sit below the fold: bring them into view once the answer is there, but not when the
+  // page is merely opened or reloaded with dates in the URL.
+  useEffect(() => {
+    if (!resource.loading && checkedAt && checkedAt !== openedAt) section.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [resource.loading, checkedAt, openedAt])
+  return <section className="home-section room-results" ref={section}>
     <div className="section-heading"><div><h2>Chọn loại phòng</h2><p>{nights > 0 ? `${nights} đêm × ${rooms} phòng${criteria.guests ? ` · ${criteria.guests} khách` : ''}` : 'Chọn ngày để xem số phòng còn bán cho cả kỳ.'}</p></div></div>
     <ResourceState {...resource} />
     {result && result.items.length === 0 && <div className="panel state-card"><h3>Không còn loại phòng phù hợp</h3><p>Khách sạn không còn loại phòng nào đủ {rooms} phòng cho toàn bộ kỳ lưu trú. Thử đổi ngày hoặc giảm số phòng.</p></div>}
@@ -64,7 +74,7 @@ function StayBar({ criteria }) {
     event.preventDefault()
     const issue = validateStay(stay.checkIn, stay.checkOut, stay.guests)
     setError(issue)
-    if (!issue) navigate(stayQuery(stay), { replace: true })
+    if (!issue) navigate(stayQuery(stay), { replace: true, state: { checkedAt: Date.now() } })
   }
   return <form className="panel stay-search hotel-stay" onSubmit={apply}>
     <div className="stay-search-grid">
